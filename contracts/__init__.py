@@ -1,0 +1,16 @@
+"""Seams between the Inventory module and the Orders module.
+
+Orders depends only on these abstract classes and DTOs, never on Inventory's
+models or tables, so it can be built and tested against stubs.
+"""
+from .dtos import ReservationResult, SkuDTO
+from .stock import ProductCatalogue, StockEventListener, StockReservation, StockReturn
+
+__all__ = [
+    "ProductCatalogue",
+    "ReservationResult",
+    "SkuDTO",
+    "StockEventListener",
+    "StockReservation",
+    "StockReturn",
+]

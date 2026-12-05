@@ -1,0 +1,86 @@
+"""HTTP tests: auth, roles and a full receive -> reserve -> ship flow through the JSON API."""
+import base64
+
+from django.test import TestCase
+
+from . import factories as f
+
+
+def basic(user) -> dict:
+    token = base64.b64encode(f"{user.username}:{f.PASSWORD}".encode()).decode()
+    return {"HTTP_AUTHORIZATION": f"Basic {token}"}
+
+
+class ApiTests(TestCase):
+    def setUp(self):
+        self.manager = f.manager()
+        self.staff = f.staff()
+        self.m = basic(self.manager)
+        self.s = basic(self.staff)
+
+    def post(self, url, data, auth):
+        return self.client.post(url, data, content_type="application/json", **auth)
+
+    def test_auth_and_roles(self):
+        self.assertEqual(self.client.get("/api/products/").status_code, 401)
+        self.assertEqual(self.client.get("/api/products/", **self.s).status_code, 200)
+        self.assertEqual(self.client.get("/api/dashboard/", **self.s).status_code, 403)
+        self.assertEqual(self.client.get("/api/dashboard/", **self.m).status_code, 200)
+        self.assertEqual(self.client.delete("/api/products/", **self.m).status_code, 405)
+
+    def test_validation_errors_are_json(self):
+        r = self.post("/api/products/", {"name": "X"}, self.m)
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.json()["field"], "category")
+        r = self.client.post("/api/products/", "not json", content_type="application/json", **self.m)
+        self.assertEqual(r.status_code, 400)
+
+    def test_full_flow(self):
+        r = self.post(
+            "/api/products/",
+            {
+                "name": "USB-C Cable",
+                "category": "STANDARD",
+                "skus": [
+                    {"code": "USBC-1M", "variant": {"length": "1m"}, "unit_weight_g": 30, "unit_price": "4.90",
+                     "tracking": "BATCH", "reorder_point": 5, "reorder_qty": 50}
+                ],
+            },
+            self.m,
+        )
+        self.assertEqual(r.status_code, 201, r.content)
+
+        r = self.post("/api/suppliers/", {"name": "QuickChip", "contact_email": "q@example.com",
+                                          "lead_time_days": 3, "trust_group": "QUICK_TURNAROUND"}, self.m)
+        supplier_id = r.json()["id"]
+        self.assertEqual(self.post(f"/api/suppliers/{supplier_id}/skus/", {"sku_code": "USBC-1M", "unit_cost": "1.9"}, self.m).status_code, 201)
+
+        r = self.post("/api/purchase-orders/", {"supplier_id": supplier_id, "lines": [{"sku_code": "USBC-1M", "qty": 20}]}, self.s)
+        self.assertEqual(r.status_code, 201, r.content)
+        po = r.json()
+        self.assertEqual(self.post(f"/api/purchase-orders/{po['id']}/send/", {}, self.s).json()["status"], "SENT")
+
+        r = self.post(f"/api/purchase-orders/{po['id']}/receive/",
+                      {"line_id": po["lines"][0]["line_id"], "qty": 20, "location_code": "B-02-01-A", "batch_no": "UC1"}, self.s)
+        self.assertEqual(r.status_code, 201, r.content)
+        unit_ref = r.json()[0]["unit_ref"]
+
+        r = self.post("/api/orders-sim/reservations/", {"order_line_ref": "ORD-1-1", "sku_code": "USBC-1M", "qty": 18}, self.s)
+        self.assertEqual(r.json(), {"ok": True, "shortfall": 0})
+        r = self.post("/api/orders-sim/reservations/", {"order_line_ref": "ORD-2-1", "sku_code": "USBC-1M", "qty": 5}, self.s)
+        self.assertEqual((r.status_code, r.json()["shortfall"]), (409, 3))
+
+        self.assertEqual(self.post("/api/orders-sim/reservations/ORD-1-1/commit/", {}, self.s).status_code, 200)
+        summary = self.client.get("/api/skus/USBC-1M/stock/", **self.s).json()["summary"]
+        self.assertEqual((summary["on_hand"], summary["available"]), (2, 2))
+
+        r = self.post(f"/api/stock-units/{unit_ref}/move/", {"to_location_code": "B-02-02-A"}, self.s)
+        self.assertEqual(r.json()["location_code"], "B-02-02-A")
+
+        history = self.client.get("/api/skus/USBC-1M/movements/", **self.s).json()
+        self.assertEqual([m["type"] for m in history], ["MOVE", "SHIP", "RESERVE", "RECEIPT"])
+
+        low = self.client.get("/api/purchase-orders/low-stock/", **self.s).json()
+        self.assertEqual(low[0]["sku_code"], "USBC-1M")
+        csv = self.client.get("/api/reports/stock_levels/csv/", **self.m)
+        self.assertEqual(csv["Content-Type"], "text/csv")

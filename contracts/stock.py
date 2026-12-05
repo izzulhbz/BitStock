@@ -1,0 +1,45 @@
+"""Abstract contracts the Orders module calls, and the listener it implements."""
+from abc import ABC, abstractmethod
+
+from .dtos import ReservationResult, SkuDTO
+
+
+class ProductCatalogue(ABC):
+    @abstractmethod
+    def get_sku(self, code: str) -> SkuDTO: ...
+
+    @abstractmethod
+    def search(self, text: str) -> list[SkuDTO]: ...
+
+
+class StockReservation(ABC):
+    @abstractmethod
+    def available(self, sku_code: str) -> int: ...
+
+    @abstractmethod
+    def reserve(self, order_line_ref: str, sku_code: str, qty: int) -> ReservationResult: ...
+
+    @abstractmethod
+    def release(self, order_line_ref: str) -> None: ...
+
+    @abstractmethod
+    def commit(self, order_line_ref: str) -> None: ...
+
+
+class StockReturn(ABC):
+    @abstractmethod
+    def restock(self, unit_ref: str, location_code: str, qty: int = 1) -> None: ...
+
+    @abstractmethod
+    def write_off(self, unit_ref: str, reason: str, qty: int = 1) -> None: ...
+
+
+class StockEventListener(ABC):
+    @abstractmethod
+    def on_low_stock(self, sku_code: str) -> None: ...
+
+    @abstractmethod
+    def on_out_of_stock(self, sku_code: str) -> None: ...
+
+    @abstractmethod
+    def on_back_in_stock(self, sku_code: str) -> None: ...
