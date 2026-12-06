@@ -38,7 +38,7 @@ class PurchaseOrderViews:
         data = body(request)
         lines = get_list(data, "lines")
         if not all(isinstance(line, dict) for line in lines):
-            raise DomainError("Each line must be an object like {\"sku_code\": \"RES-10K\", \"qty\": 500}.")
+            raise DomainError("Each line must be an object like {\"sku_code\": \"SSD-990P-1TB\", \"qty\": 20}.")
         po = self.restock.create_po(get_int(data, "supplier_id"), lines, request.user)
         return ok(s.purchase_order(po), status=201)
 

@@ -7,12 +7,16 @@ from django.db import models
 from django.db.models import Max, Q
 from django.utils import timezone
 
+from contracts import CatalogueQuery
+
 from ..enums import OPEN_PO_STATUSES, CountStatus, MovementType, POStatus, ReservationStatus, StockStatus
 from ..errors import NotFound
 from ..models import (
     BatchStock,
+    Brand,
     CycleCount,
     Product,
+    ProductType,
     PurchaseOrder,
     PurchaseOrderLine,
     Reservation,
@@ -22,6 +26,7 @@ from ..models import (
     StockUnit,
     Supplier,
     SupplierSku,
+    spec_match_text,
 )
 from .interfaces import (
     MovementLog,
@@ -63,17 +68,61 @@ class DjangoProductRepository(ProductRepository):
     def sku_exists(self, code: str) -> bool:
         return Sku.objects.filter(code=code).exists()
 
-    def search(self, text: str = "", category: str | None = None, active: bool | None = None) -> list[Sku]:
-        qs = Sku.objects.select_related("product")
-        if text:
-            qs = qs.filter(Q(code__icontains=text) | Q(product__name__icontains=text))
+    def search(self, query: CatalogueQuery, category: str | None = None, active: bool | None = None) -> list[Sku]:
+        qs = Sku.objects.select_related("product", "product__product_type", "product__brand")
+        for word in (query.text or "").split():
+            qs = qs.filter(
+                Q(code__icontains=word) | Q(product__name__icontains=word) | Q(product__brand__name__icontains=word)
+                | Q(product__product_type__name__icontains=word)
+            )
+        if query.type_slug:
+            qs = qs.filter(product__product_type__in=self.get_type(query.type_slug).subtree())
+        if query.brand:
+            qs = qs.filter(product__brand__name__iexact=query.brand)
         if category:
             qs = qs.filter(product__category=category)
         if active is True:
             qs = qs.filter(is_active=True, product__is_active=True)
         elif active is False:
             qs = qs.filter(Q(is_active=False) | Q(product__is_active=False))
-        return list(qs.order_by("code"))
+        skus = list(qs.order_by("code"))
+        if query.specs:
+            # Spec values live in JSON and can be numbers, text or yes/no, so they are compared here, normalised.
+            wanted = {key: {spec_match_text(v) for v in values} for key, values in query.specs.items() if values}
+
+            def matches(sku: Sku) -> bool:
+                specs = sku.specs()
+                return all(key in specs and spec_match_text(specs[key]) in values for key, values in wanted.items())
+
+            skus = [sku for sku in skus if matches(sku)]
+        return skus
+
+    def get_type(self, slug: str) -> ProductType:
+        try:
+            return ProductType.objects.select_related("parent").get(slug=slug)
+        except ProductType.DoesNotExist:
+            raise NotFound(f"Product type '{slug}' not found.", field="type_slug") from None
+
+    def types(self) -> list[ProductType]:
+        nodes = list(ProductType.objects.select_related("parent").prefetch_related("spec_fields"))
+        children: dict[int | None, list[ProductType]] = {}
+        for node in nodes:
+            children.setdefault(node.parent_id, []).append(node)
+        ordered, todo = [], list(children.get(None, []))
+        while todo:  # depth first, so every parent comes before its children
+            node = todo.pop(0)
+            ordered.append(node)
+            todo[:0] = children.get(node.pk, [])
+        return ordered
+
+    def get_brand(self, name: str) -> Brand:
+        try:
+            return Brand.objects.get(name__iexact=(name or "").strip())
+        except Brand.DoesNotExist:
+            raise NotFound(f"Brand '{name}' not found.", field="brand") from None
+
+    def brands(self) -> list[Brand]:
+        return list(Brand.objects.order_by("name"))
 
     def sellable_skus(self) -> list[Sku]:
         return list(Sku.objects.select_related("product").filter(is_active=True, product__is_active=True))

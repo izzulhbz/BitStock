@@ -1,5 +1,5 @@
 """Read-only data passed across the module seam (frozen dataclasses)."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 
 
@@ -9,7 +9,43 @@ class SkuDTO:
     name: str
     unit_price: Decimal
     unit_weight_g: int
-    category: str  # a ProductCategory value: STANDARD, FRAGILE or BATTERY
+    category: str  # a ProductCategory value: STANDARD, FRAGILE or BATTERY (decides packing and couriers)
+    brand: str | None
+    type_slug: str  # the product type, e.g. "graphics-cards"
+    specs: dict  # the product's specs with the SKU's variant on top, e.g. {"vram_gb": 16, "length_mm": 267}
+    warranty_months: int
+
+
+@dataclass(frozen=True)
+class CatalogueQuery:
+    """What a shopper is looking for. Empty parts match everything.
+
+    type_slug also matches every type below it (components matches graphics cards).
+    specs maps a spec key to the values wanted: any value of one key, and every key, e.g.
+    {"vram_gb": ["12", "16"], "ray_tracing": ["true"]}.
+    """
+
+    text: str = ""
+    type_slug: str | None = None
+    brand: str | None = None
+    specs: dict[str, list[str]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class SpecFieldDTO:
+    key: str
+    label: str
+    kind: str  # a SpecKind value: TEXT, NUMBER or BOOLEAN
+    unit: str
+    filterable: bool
+
+
+@dataclass(frozen=True)
+class ProductTypeDTO:
+    slug: str
+    name: str
+    parent_slug: str | None
+    spec_fields: list[SpecFieldDTO]  # including the ones inherited from parent types
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,4 @@
-"""Django settings for the Bright Current warehouse backend.
+"""Django settings for the Bitstock warehouse backend.
 
 Values come from environment variables, loaded from a local `.env` file
 (see `.env.example`).

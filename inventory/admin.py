@@ -2,19 +2,34 @@ from django.contrib import admin
 
 from .models import (
     BatchStock,
+    Brand,
     CycleCount,
     Product,
+    ProductType,
     PurchaseOrder,
     Reservation,
     SerialisedStock,
     Sku,
+    SpecField,
     StockMovement,
     Supplier,
     SupplierSku,
 )
 
-for model in (Product, Sku, BatchStock, SerialisedStock, Reservation, CycleCount, Supplier, SupplierSku, PurchaseOrder):
+for model in (Brand, Product, Sku, BatchStock, SerialisedStock, Reservation, CycleCount, Supplier, SupplierSku, PurchaseOrder):
     admin.site.register(model)
+
+
+
+class SpecFieldInline(admin.TabularInline):
+    model = SpecField
+    extra = 0
+
+
+@admin.register(ProductType)
+class ProductTypeAdmin(admin.ModelAdmin):
+    list_display = ("name", "slug", "parent", "sort_order")
+    inlines = [SpecFieldInline]
 
 
 @admin.register(StockMovement)

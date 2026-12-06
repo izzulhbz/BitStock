@@ -3,6 +3,9 @@ import base64
 
 from django.test import TestCase
 
+from inventory import container as inventory
+from inventory.enums import TrackingMethod
+
 from . import factories as f
 
 
@@ -104,3 +107,23 @@ class OrdersApiTests(TestCase):
         })
         self.assertEqual(r.status_code, 400)
         self.assertIn("postal_code", r.json()["fields"])
+
+    def test_shop_filters_by_type_brand_and_specs(self):
+        c = inventory.catalogue()
+        c.create_type("monitors", "Monitors", spec_fields=[
+            {"key": "refresh_hz", "label": "Refresh rate", "kind": "NUMBER", "unit": "Hz", "filterable": True}])
+        c.create_brand("Dell")
+        p = c.create_product("Dell 27in Monitor", "monitors", "Dell", "FRAGILE", {"refresh_hz": 144}, warranty_months=36)
+        c.add_sku(p.pk, "MON-27", {}, 6000, "299.00", TrackingMethod.BATCH)
+
+        rows = self.client.get("/api/shop/catalogue/?type=monitors&spec.refresh_hz=144").json()  # public
+        self.assertEqual([r["code"] for r in rows], ["MON-27"])
+        self.assertEqual((rows[0]["brand"], rows[0]["specs"], rows[0]["warranty_months"], rows[0]["available"]),
+                         ("Dell", {"refresh_hz": 144}, 36, 0))
+        self.assertEqual(self.client.get("/api/shop/catalogue/?brand=dell&spec.refresh_hz=60").json(), [])
+        self.assertEqual(self.client.get("/api/shop/catalogue/?type=nope").status_code, 404)
+
+        types = {t["slug"]: t for t in self.client.get("/api/shop/product-types/").json()}
+        self.assertEqual(types["monitors"]["spec_fields"][0]["unit"], "Hz")
+        self.assertEqual(self.client.get("/api/shop/brands/").json(), ["Dell"])
+

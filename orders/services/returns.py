@@ -31,7 +31,7 @@ from ..repositories import OrderRepository, ReturnRepository
 from .order import OrderService, is_staff
 from .refunds import RefundIssuer
 
-RETURN_ADDRESS = "Bright Current Returns, 10 Changi South Lane, Singapore 486162"
+RETURN_ADDRESS = "Bitstock Returns, 10 Changi South Lane, Singapore 486162"
 
 
 class ReturnsService:

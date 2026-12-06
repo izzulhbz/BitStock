@@ -5,6 +5,7 @@ from common.errors import DomainError
 from common.http import (  # noqa: F401  (re-exported for the orders views)
     api,
     body,
+    catalogue_query,
     get_bool,
     get_int,
     get_list,

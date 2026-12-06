@@ -6,9 +6,13 @@ from datetime import date, datetime
 
 from django.db import models
 
+from contracts import CatalogueQuery
+
 from ..models import (
+    Brand,
     CycleCount,
     Product,
+    ProductType,
     PurchaseOrder,
     PurchaseOrderLine,
     Reservation,
@@ -31,7 +35,22 @@ class ProductRepository(ABC):
     def sku_exists(self, code: str) -> bool: ...
 
     @abstractmethod
-    def search(self, text: str = "", category: str | None = None, active: bool | None = None) -> list[Sku]: ...
+    def search(self, query: CatalogueQuery, category: str | None = None, active: bool | None = None) -> list[Sku]:
+        """SKUs matching the query (text, type and its subtypes, brand, spec values), sorted by code."""
+
+    @abstractmethod
+    def get_type(self, slug: str) -> ProductType: ...
+
+    @abstractmethod
+    def types(self) -> list[ProductType]:
+        """Every product type, parents before their children."""
+
+    @abstractmethod
+    def get_brand(self, name: str) -> Brand:
+        """The brand with this name, ignoring case."""
+
+    @abstractmethod
+    def brands(self) -> list[Brand]: ...
 
     @abstractmethod
     def sellable_skus(self) -> list[Sku]: ...

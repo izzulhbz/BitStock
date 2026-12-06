@@ -1,11 +1,13 @@
 # bright-current
 
-Warehouse fulfilment backend for an electronics parts shop: one Django project with two modules, run as a JSON API on MySQL 8.
+Warehouse fulfilment backend for Bitstock, a computer parts and peripherals shop in Singapore: one Django project with two modules, run as a JSON API on MySQL 8.
 
-- **Inventory** (Module 2) covers the catalogue, stock, receiving, suppliers and purchase orders. See its [class diagram](docs/design/inventory-class-diagram.png).
-- **Orders** (Module 1) covers customers, checkout, pick and pack, shipping, notifications, and returns and refunds. See its [class diagram](docs/design/orders-class-diagram.png).
+- **Inventory** (Module 2) covers the catalogue, stock, receiving, suppliers and purchase orders.
+- **Orders** (Module 1) covers customers, checkout, pick and pack, shipping, notifications, and returns and refunds.
 
 Orders reaches stock only through the contracts in `contracts/`. It never uses Inventory's tables.
+
+One [class diagram](docs/design/class-diagram.png) shows both modules, with the contracts between them. To edit it, open [class-diagram.drawio](docs/design/class-diagram.drawio) in draw.io. To redraw it after a model change, run `python docs/design/class_diagram.py docs/design`.
 
 ## Run it
 
@@ -29,6 +31,26 @@ Run the tests (82 tests, run against MySQL):
 .venv\Scripts\python manage.py test inventory orders
 ```
 
+## Web store (frontend)
+
+React + TypeScript + Vite in `frontend/`, plain CSS with the design tokens in `frontend/src/styles/tokens.css`. Needs Node 20+. Start the API first, then:
+
+```powershell
+npm --prefix frontend install
+npm --prefix frontend run dev            # http://localhost:5173, proxies /api to :8000
+npm --prefix frontend run build          # type-check and production build
+```
+
+Set `API_URL` to point the proxy at another API. Customers sign in with their email. Warehouse staff (`staff`, `manager`) get the stock table at `/staff/inventory`. Checkout uses the test payment gateway, so pick "Test card, declined" to try a declined payment.
+
+| Folder | Holds |
+|---|---|
+| `src/api/` | the one HTTP client, endpoint wrappers and response types |
+| `src/state/` | sign-in, catalogue and cart providers |
+| `src/components/` | shared UI: header, mega menu, footer, product card, stock status, qty stepper, overlays |
+| `src/pages/` | one file per page; `pages/staff/` for staff views |
+| `src/lib/` | formatting, navigation keywords and display rules |
+
 ## Demo users
 
 The password for every user is `DEMO_PASSWORD` from `.env`.
@@ -42,16 +64,18 @@ The password for every user is `DEMO_PASSWORD` from `.env`.
 | `ops` | Operations Manager | Orders |
 | `alice@example.com`, `bob@example.com` | Customer | Orders |
 
-`seed_demo` leaves the orders at different steps so you can try each part:
+`seed_demo` loads a small computer-parts range: 12 products (18 SKUs) under three top-level types. Components holds processors, graphics cards, memory, storage and power supplies. Peripherals holds monitors, keyboards and mice. Accessories holds cables and thermal paste. Each type has spec fields to filter on, such as `vram_gb` for graphics cards or `wireless` for mice. The `USBC-2M-WHT` cable has no stock yet: its purchase order from the new supplier is still waiting for approval.
 
-| Order | Customer | State |
-|---|---|---|
-| 100001 | alice | Delivered. Return RMA-00001 is waiting at stage 3, Refund. |
-| 100002 | alice | Paid, in the pick queue. |
-| 100003 | bob | Picked and packed (parcel 2). Book a courier next. |
-| 100004 | alice | Holds every Raspberry Pi 5 8GB. |
-| 100005 | bob | Back-ordered. Cancel 100004 and this order is reserved automatically. |
-| 100006 | walk-in | Collected in store. |
+It also leaves orders at different steps so you can try each part:
+
+| Order | Customer | Items | State |
+|---|---|---|---|
+| 100001 | alice | 2 RTX 4060 Ti 8GB, 2 thermal paste | Delivered. Return RMA-00001 (one card, faulty) is waiting at stage 3, Refund. |
+| 100002 | alice | Dell 27 monitor, MX Master 3S mouse | Paid, in the pick queue. |
+| 100003 | bob | 3 USB-C cables | Picked and packed (parcel 2). Book a courier next. |
+| 100004 | alice | 4 RTX 4060 Ti 16GB | Holds every 16GB card in stock. |
+| 100005 | bob | 1 RTX 4060 Ti 16GB | Back-ordered. Cancel 100004 and this order is reserved automatically. |
+| 100006 | walk-in | Thermal paste, USB-C cable | Collected in store. |
 
 ## Postman
 
@@ -73,7 +97,7 @@ Simulated outside systems:
 ```
 common/               shared kernel: domain errors, role names, JSON API plumbing
 contracts/            the seam between the modules: ABCs + frozen DTOs
-inventory/            Module 2 (see its class diagram)
+inventory/            Module 2 (see the class diagram)
 orders/
   models.py           entities (Customer, Order, OrderLine, PickList, Parcel, ReturnLine, Refund, ...)
   enums.py, dtos.py   enumerations and read-only data
@@ -93,7 +117,7 @@ orders/
 | Feature | Endpoints |
 |---|---|
 | Customers | `POST /customers/register/` (no login needed), `GET/PATCH /customers/me/`, `POST /customers/me/close/`, `POST /customers/me/addresses/`, `PATCH/DELETE /customers/me/addresses/<id>/`, `POST .../<id>/default/`, `GET/PUT /customers/me/preferences/`. Staff: `GET /customers/?q=`, `GET /customers/<customer_id>/`, `POST /customers/walk-in/`, `POST /customers/<customer_id>/addresses/` |
-| Shop | `GET /shop/catalogue/` (no login needed), `GET /shop/basket/?delivery_method=`, `POST /shop/basket/lines/`, `PATCH/DELETE /shop/basket/lines/<sku>/`, `POST /shop/checkout/`. Sales: `POST /shop/in-store/quote/`, `POST /shop/in-store/orders/` |
+| Shop | No login needed: `GET /shop/catalogue/`, `GET /shop/product-types/`, `GET /shop/brands/`. `GET /shop/basket/?delivery_method=`, `POST /shop/basket/lines/`, `PATCH/DELETE /shop/basket/lines/<sku>/`, `POST /shop/checkout/`. Sales: `POST /shop/in-store/quote/`, `POST /shop/in-store/orders/` |
 | Orders | `GET /orders/` (staff filter by `order_no`, `customer_id` or `status`), `GET /orders/<order_no>/`, `POST /orders/<order_no>/cancel/`, `POST /orders/<order_no>/lines/<n>/cancel/` |
 | Pick and pack | `GET /pick-queue/`, `POST /pick-lists/`, `GET /pick-lists/<id>/`, `POST /pick-lines/<id>/confirm/`, `short/` and `put-back/`, `GET /put-backs/`, `POST /orders/<order_no>/parcels/` |
 | Shipping | `GET /couriers/`, `POST /couriers/<code>/outage/`, `GET /parcels/<id>/`, `GET /parcels/<id>/couriers/`, `POST /parcels/<id>/book/` and `collected/`, `POST /tracking/`, `POST /late-orders/flag/` |
@@ -103,11 +127,24 @@ orders/
 
 A customer only sees their own account, orders and returns. Asking for anyone else's gets 404.
 
+### Catalogue search
+
+`GET /shop/catalogue/` and `GET /products/` take the same filters:
+
+| Parameter | Matches |
+|---|---|
+| `q` | Every word must appear in the SKU code, product name, brand or type name. |
+| `type` | A product type slug, and every type below it (`components` includes `graphics-cards`). |
+| `brand` | A brand name, ignoring case. |
+| `spec.<key>` | A spec value. Repeat the parameter or separate values with commas to match any of them (`spec.vram_gb=12,16`). Different keys must all match. `16` matches `16`, and `yes` matches a yes-or-no spec. |
+
+`GET /shop/product-types/` lists each type, parents first, with its spec fields (inherited ones included). Fields marked `filterable` are the ones worth offering as filters.
+
 ## Inventory endpoints
 
 | Feature | Endpoints |
 |---|---|
-| Catalogue | `GET/POST /products/`, `GET/PATCH /products/<id>/`, `POST /products/<id>/skus/`, `POST /products/<id>/deactivate/`, `GET/PATCH /skus/<code>/`, `POST /skus/<code>/deactivate/` |
+| Catalogue | `GET/POST /products/`, `GET/POST /product-types/`, `GET/POST /brands/`, `GET/PATCH /products/<id>/`, `POST /products/<id>/skus/`, `POST /products/<id>/deactivate/`, `GET/PATCH /skus/<code>/`, `POST /skus/<code>/deactivate/` |
 | Stock | `GET /skus/<code>/stock/`, `GET /skus/<code>/movements/`, `POST /stock-units/<ref>/quarantine/` |
 | Receiving | `POST /purchase-orders/<id>/receive/`, `POST /stock-units/<ref>/move/` |
 | Adjustments | `POST /stock-units/<ref>/adjust/`, `POST /cycle-counts/`, `GET /cycle-counts/<id>/`, `POST /cycle-counts/<id>/lines/`, `POST /cycle-counts/<id>/submit/`, `POST /cycle-counts/<id>/approve/` |

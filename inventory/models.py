@@ -6,6 +6,7 @@ by services or views.
 """
 import re
 from datetime import date
+from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
@@ -21,6 +22,7 @@ from .enums import (
     POStatus,
     ProductCategory,
     ReservationStatus,
+    SpecKind,
     StockStatus,
     TrackingMethod,
     TrustGroup,
@@ -56,10 +58,140 @@ def band_for_age(days: int) -> str:
 
 
 # ---------------------------------------------------------------- catalogue
+SPEC_KEY_RE = re.compile(r"^[a-z][a-z0-9_]{0,39}$")
+TRUE_WORDS, FALSE_WORDS = {"true", "yes"}, {"false", "no"}
+
+
+def spec_json(value):
+    """A parsed spec value as stored in JSON: numbers become int or float."""
+    if isinstance(value, Decimal):
+        return int(value) if value == value.to_integral_value() else float(value)
+    return value
+
+
+def spec_match_text(value) -> str:
+    """Normalise a stored spec value or a filter value so the two compare equal (16 == "16", True == "yes")."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    text = str(value).strip().lower()
+    if text in TRUE_WORDS:
+        return "true"
+    if text in FALSE_WORDS:
+        return "false"
+    try:
+        number = Decimal(text)
+    except InvalidOperation:
+        return text
+    return format(number.normalize(), "f") if number.is_finite() else text
+
+
+class Brand(models.Model):
+    name = models.CharField(max_length=80, unique=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class ProductType(models.Model):
+    """A node in the category tree, e.g. Components > Graphics cards. Spec fields pass down to child types."""
+
+    slug = models.SlugField(max_length=60, unique=True)
+    name = models.CharField(max_length=80)
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="children")
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+    def path(self) -> list["ProductType"]:
+        """This type and its ancestors, root first."""
+        chain, node = [], self
+        while node is not None and len(chain) < 20:
+            chain.append(node)
+            node = node.parent
+        return chain[::-1]
+
+    def all_spec_fields(self) -> list["SpecField"]:
+        """Own spec fields plus inherited ones; a child's field replaces a parent's field with the same key."""
+        fields: dict[str, SpecField] = {}
+        for node in self.path():
+            for field in node.spec_fields.all():
+                fields[field.key] = field
+        return list(fields.values())
+
+    def subtree(self) -> list["ProductType"]:
+        """This type and every type below it."""
+        children: dict[int | None, list[ProductType]] = {}
+        for t in ProductType.objects.all():
+            children.setdefault(t.parent_id, []).append(t)
+        out, todo = [], [self]
+        while todo:
+            node = todo.pop(0)
+            out.append(node)
+            todo.extend(children.get(node.pk, []))
+        return out
+
+
+class SpecField(models.Model):
+    """One attribute a product type records, e.g. VRAM in GB for graphics cards."""
+
+    product_type = models.ForeignKey(ProductType, on_delete=models.CASCADE, related_name="spec_fields")
+    key = models.CharField(max_length=40, validators=[RegexValidator(SPEC_KEY_RE.pattern, "Use lower case letters, digits and _.")])
+    label = models.CharField(max_length=80)
+    kind = models.CharField(max_length=10, choices=SpecKind.choices, default=SpecKind.TEXT)
+    unit = models.CharField(max_length=20, blank=True)
+    filterable = models.BooleanField(default=False)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["sort_order", "key"]
+        constraints = [models.UniqueConstraint(fields=["product_type", "key"], name="unique_spec_key_per_type")]
+
+    def __str__(self) -> str:
+        return f"{self.product_type.slug}.{self.key}"
+
+    def parse(self, value) -> str | Decimal | bool:
+        """Check one value against this field's kind and return it in its proper type."""
+        field = f"specs.{self.key}"
+        if self.kind == SpecKind.NUMBER:
+            if isinstance(value, bool):
+                raise DomainError(f"'{self.label}' must be a number.", field=field)
+            try:
+                number = Decimal(str(value).strip())
+            except InvalidOperation:
+                raise DomainError(f"'{self.label}' must be a number.", field=field) from None
+            if not number.is_finite():
+                raise DomainError(f"'{self.label}' must be a number.", field=field)
+            return number
+        if self.kind == SpecKind.BOOLEAN:
+            if isinstance(value, bool):
+                return value
+            text = str(value).strip().lower()
+            if text in TRUE_WORDS:
+                return True
+            if text in FALSE_WORDS:
+                return False
+            raise DomainError(f"'{self.label}' must be true or false.", field=field)
+        if isinstance(value, (dict, list)) or value is None or not str(value).strip():
+            raise DomainError(f"'{self.label}' must be text.", field=field)
+        return str(value).strip()
+
+
 class Product(models.Model):
     name = models.CharField(max_length=200)
     description = models.TextField(blank=True)
+    product_type = models.ForeignKey(ProductType, on_delete=models.PROTECT, related_name="products")
+    brand = models.ForeignKey(Brand, null=True, blank=True, on_delete=models.PROTECT, related_name="products")
     category = models.CharField(max_length=20, choices=ProductCategory.choices)
+    specs = models.JSONField(default=dict, blank=True)
+    warranty_months = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -97,6 +229,10 @@ class Sku(models.Model):
     def is_sellable(self) -> bool:
         """A SKU counts as inactive whenever its product is inactive."""
         return self.is_active and self.product.is_active
+
+    def specs(self) -> dict:
+        """The product's specs with this SKU's variant on top (a 32GB kit overrides the product's capacity)."""
+        return {**(self.product.specs or {}), **(self.variant or {})}
 
     def available_qty(self) -> int:
         batch = (

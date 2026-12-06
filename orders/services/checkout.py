@@ -11,7 +11,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from common.errors import Conflict, DomainError, PaymentFailed, UpstreamError
-from contracts import ProductCatalogue, SkuDTO, StockReservation
+from contracts import CatalogueQuery, ProductCatalogue, ProductTypeDTO, SkuDTO, StockReservation
 
 from ..dtos import DeliveryOption, Quote, QuoteLine, ShortShipment
 from ..enums import DeliveryMethod, LineStatus, OrderChannel, OrderEventType, OrderStatus
@@ -37,11 +37,21 @@ class CheckoutService:
         self._events = events
 
     # ---- catalogue (FR-OP-01)
-    def search(self, text: str, category: str | None = None) -> list[tuple[SkuDTO, int]]:
-        skus = self._catalogue.search(text or "")
+    def search(self, query: CatalogueQuery, category: str | None = None) -> list[tuple[SkuDTO, int]]:
+        """Sellable SKUs matching the query, each with the quantity available now.
+
+        category is the handling class (STANDARD, FRAGILE, BATTERY), not the product type.
+        """
+        skus = self._catalogue.search(query)
         if category:
             skus = [s for s in skus if s.category == category.upper()]
         return [(s, self._stock.available(s.code)) for s in skus]
+
+    def product_types(self) -> list[ProductTypeDTO]:
+        return self._catalogue.product_types()
+
+    def brands(self) -> list[str]:
+        return self._catalogue.brands()
 
     # ---- basket (FR-OP-02)
     def basket(self, customer: Customer) -> Basket:

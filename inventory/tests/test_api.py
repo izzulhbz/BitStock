@@ -31,18 +31,23 @@ class ApiTests(TestCase):
     def test_validation_errors_are_json(self):
         r = self.post("/api/products/", {"name": "X"}, self.m)
         self.assertEqual(r.status_code, 400)
-        self.assertEqual(r.json()["field"], "category")
+        self.assertEqual(r.json()["field"], "type_slug")
         r = self.client.post("/api/products/", "not json", content_type="application/json", **self.m)
         self.assertEqual(r.status_code, 400)
 
     def test_full_flow(self):
+        r = self.post("/api/product-types/", {"slug": "cables", "name": "Cables",
+                                              "spec_fields": [{"key": "length_m", "label": "Length", "kind": "NUMBER", "unit": "m"}]}, self.m)
+        self.assertEqual(r.status_code, 201, r.content)
         r = self.post(
             "/api/products/",
             {
                 "name": "USB-C Cable",
+                "type_slug": "cables",
                 "category": "STANDARD",
+                "specs": {"length_m": "1"},
                 "skus": [
-                    {"code": "USBC-1M", "variant": {"length": "1m"}, "unit_weight_g": 30, "unit_price": "4.90",
+                    {"code": "USBC-1M", "variant": {"length_m": 1}, "unit_weight_g": 30, "unit_price": "4.90",
                      "tracking": "BATCH", "reorder_point": 5, "reorder_qty": 50}
                 ],
             },

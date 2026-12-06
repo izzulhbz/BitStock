@@ -1,7 +1,7 @@
 """Abstract contracts the Orders module calls, and the listener it implements."""
 from abc import ABC, abstractmethod
 
-from .dtos import AllocationDTO, ReservationResult, SkuDTO
+from .dtos import AllocationDTO, CatalogueQuery, ProductTypeDTO, ReservationResult, SkuDTO
 
 
 class ProductCatalogue(ABC):
@@ -9,7 +9,16 @@ class ProductCatalogue(ABC):
     def get_sku(self, code: str) -> SkuDTO: ...
 
     @abstractmethod
-    def search(self, text: str) -> list[SkuDTO]: ...
+    def search(self, query: CatalogueQuery) -> list[SkuDTO]:
+        """Sellable SKUs that match the query, sorted by code."""
+
+    @abstractmethod
+    def product_types(self) -> list[ProductTypeDTO]:
+        """Every product type, parents before their children."""
+
+    @abstractmethod
+    def brands(self) -> list[str]:
+        """Names of the active brands, sorted."""
 
 
 class StockReservation(ABC):

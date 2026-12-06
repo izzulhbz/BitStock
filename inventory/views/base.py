@@ -2,6 +2,7 @@
 from common import http
 from common.http import (  # noqa: F401  (re-exported for the inventory views)
     body,
+    catalogue_query,
     error,
     get_bool,
     get_int,

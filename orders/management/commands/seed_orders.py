@@ -3,12 +3,12 @@
 Runs at the end of `python manage.py seed_demo`, after the Inventory data. It
 leaves orders at different steps so every part of the flow can be tried:
 
-    alice  order A  delivered, with a return waiting for its refund
-    alice  order B  paid, waiting in the pick queue
-    bob    order C  picked and packed: book a courier next
-    alice  order D  holds every Raspberry Pi 5 8GB
-    bob    order E  back-ordered 8GB Pi: cancel order D and it is reserved
-    walk-in order F collected in store
+    alice  order A  two RTX 4060 Ti 8GB cards, delivered; one is back as faulty, waiting for its refund
+    alice  order B  a monitor and a mouse, paid, waiting in the pick queue
+    bob    order C  USB-C cables, picked and packed: book a courier next
+    alice  order D  holds every RTX 4060 Ti 16GB card
+    bob    order E  a back-ordered RTX 4060 Ti 16GB: cancel order D and it is reserved
+    walk-in order F thermal paste and a cable, collected in store
 
 Demo users (password from DEMO_PASSWORD in .env):
     alice@example.com, bob@example.com  - Customers
@@ -60,29 +60,29 @@ class Command(BaseCommand):
                 checkout.add_to_basket(customer, code, qty)
             return checkout.place_order(customer, method, customer.default_address().pk, "tok_visa", back_order)
 
-        # A: delivered, then a return for one Pi
-        a = order(alice, [("RPI5-4GB", 2), ("RES-10K", 100)], "NEXT_DAY")
+        # A: delivered, then a return for one graphics card
+        a = order(alice, [("GPU-4060TI-8G", 2), ("PASTE-MX4-4G", 2)], "NEXT_DAY")
         self._ship(a, staff, fulfilment, shipping)
         ret = returns.request(alice, a.order_no, [{"line_no": 1, "qty": 1, "reason": "FAULTY"}])
         rl = ret.lines.first()
         a_line = container.orders().line_of(container.order_repo.get(a.order_no), 1)
         serial = container.stock().allocations(a_line.ref())[0].serial_no
         returns.receive(rl.pk, serial, staff)
-        returns.inspect(rl.pk, "RESELLABLE", "Powers on; box opened.", staff)
+        returns.inspect(rl.pk, "RESELLABLE", "Passes a stress test; box opened.", staff)
 
         # B: paid, in the pick queue
-        b = order(alice, [("LCD-1602", 2), ("LIPO-2000", 1)], "THREE_DAY")
+        b = order(alice, [("MON-DELL-27Q", 1), ("MOUSE-MX3S-GRY", 1)], "THREE_DAY")
 
         # C: picked and packed, ready for a courier
         c = order(bob, [("USBC-1M-BLK", 3)], "ONE_WEEK")
         self._pick_and_pack(c, staff, fulfilment)
 
-        # D and E: D takes every 8GB Pi; E's line is back-ordered behind it
-        order(alice, [("RPI5-8GB", 4)], "THREE_DAY")
-        order(bob, [("RPI5-8GB", 1)], "NEXT_DAY", back_order=True)
+        # D and E: D takes every 16GB card; E's line is back-ordered behind it
+        order(alice, [("GPU-4060TI-16G", 4)], "THREE_DAY")
+        order(bob, [("GPU-4060TI-16G", 1)], "NEXT_DAY", back_order=True)
 
         # F: in-store, collected now
-        checkout.place_in_store(walk_in, sales, [("RES-10K", 50), ("USBC-1M-BLK", 1)], True, None, None, "tok_visa")
+        checkout.place_in_store(walk_in, sales, [("PASTE-MX4-4G", 1), ("USBC-1M-BLK", 1)], True, None, None, "tok_visa")
 
         self.stdout.write(self.style.SUCCESS(f"Demo orders loaded. Pick queue: {b.order_no} and more."))
         self.stdout.write("Customers alice@example.com and bob@example.com; staff sales, service, ops; password is DEMO_PASSWORD.")
@@ -94,7 +94,8 @@ class Command(BaseCommand):
             fulfilment.confirm_pick(pick.pk, pick.qty_to_pick, pick.serial_no, staff)
         lines = [line.line_no for line in order.lines.all()]
         weight = sum(line.weight_g() for line in order.lines.all()) + 150
-        return fulfilment.pack(order.order_no, lines, weight, "S", staff)
+        size = "S" if weight <= 1000 else "M" if weight <= 5000 else "L"
+        return fulfilment.pack(order.order_no, lines, weight, size, staff)
 
     def _ship(self, order, staff, fulfilment, shipping):
         parcel = self._pick_and_pack(order, staff, fulfilment)

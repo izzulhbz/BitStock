@@ -8,6 +8,7 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.utils import timezone
 
+from contracts import CatalogueQuery
 from common.errors import Conflict, DomainError, NotFound, PaymentFailed, UpstreamError
 from inventory import container as inventory
 from inventory.models import Reservation
@@ -381,3 +382,12 @@ class SeedTests(TestCase):
         self.assertEqual(Order.objects.filter(status=OrderStatus.DELIVERED).count(), 2)
         self.assertEqual(len(container.fulfilment().pick_queue()), 2)
         self.assertTrue(Order.objects.filter(lines__status=LineStatus.BACK_ORDERED).exists())
+
+        catalogue = inventory.catalogue()  # computer parts, with types, brands and specs to filter on
+        self.assertEqual([t.slug for t in catalogue.product_types() if t.parent_slug is None],
+                         ["components", "peripherals", "accessories"])
+        codes = lambda **q: [s.code for s in catalogue.search(CatalogueQuery(**q))]  # noqa: E731
+        self.assertEqual(codes(type_slug="graphics-cards", specs={"vram_gb": ["8"]}), ["GPU-4060TI-8G", "GPU-RX7600-8G"])
+        self.assertEqual(codes(brand="corsair"), ["PSU-RM850X", "RAM-VEN-32", "RAM-VEN-64"])
+        self.assertEqual(codes(text="wireless", specs={"wireless": ["yes"]}), ["KB-K2-BRN", "KB-K2-RED", "MOUSE-MX3S-GRY"])
+        self.assertEqual(inventory.reservations().available("SSD-990P-1TB"), 30)

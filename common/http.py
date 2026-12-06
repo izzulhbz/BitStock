@@ -10,6 +10,8 @@ from django.db import IntegrityError
 from django.http import HttpRequest, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
+from contracts import CatalogueQuery
+
 from .errors import DomainError
 from .roles import STAFF_ROLES
 
@@ -187,3 +189,20 @@ def only(data: dict, allowed: set[str]) -> dict:
     if unknown:
         raise DomainError(f"Unknown or read-only fields: {sorted(unknown)}.", allowed=sorted(allowed))
     return data
+
+
+def catalogue_query(request: HttpRequest) -> CatalogueQuery:
+    """?q=&type=&brand=&spec.<key>=a,b  ->  CatalogueQuery. A spec key may repeat or list values with commas."""
+    params = request.GET
+    specs = {}
+    for name in params:
+        if name.startswith("spec.") and len(name) > 5:
+            values = [v.strip() for raw in params.getlist(name) for v in raw.split(",") if v.strip()]
+            if values:
+                specs[name[5:]] = values
+    return CatalogueQuery(
+        text=(params.get("q") or "").strip(),
+        type_slug=(params.get("type") or "").strip().lower() or None,
+        brand=(params.get("brand") or "").strip() or None,
+        specs=specs,
+    )

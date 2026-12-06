@@ -25,7 +25,12 @@ def product(p: Product, with_skus: bool = True) -> dict:
         "id": p.pk,
         "name": p.name,
         "description": p.description,
+        "type_slug": p.product_type.slug,
+        "type": p.product_type.name,
+        "brand": p.brand.name if p.brand_id else None,
         "category": p.category,
+        "specs": p.specs,
+        "warranty_months": p.warranty_months,
         "is_active": p.is_active,
         "handling": {"pack_instructions": rule.pack_instructions(), "allowed_shipping_modes": rule.allowed_modes()},
     }
@@ -38,6 +43,7 @@ def sku(s: Sku, with_product: bool = True, with_stock: bool = False) -> dict:
     data = {
         "code": s.code,
         "variant": s.variant,
+        "specs": s.specs(),
         "unit_weight_g": s.unit_weight_g,
         "unit_price": s.unit_price,
         "tracking": s.tracking,
@@ -47,7 +53,15 @@ def sku(s: Sku, with_product: bool = True, with_stock: bool = False) -> dict:
         "is_sellable": s.is_sellable,
     }
     if with_product:
-        data["product"] = {"id": s.product_id, "name": s.product.name, "category": s.product.category}
+        product = s.product
+        data["product"] = {
+            "id": s.product_id,
+            "name": product.name,
+            "type_slug": product.product_type.slug,
+            "brand": product.brand.name if product.brand_id else None,
+            "category": product.category,
+            "warranty_months": product.warranty_months,
+        }
     if with_stock:
         data["available"] = s.available_qty()
     return data

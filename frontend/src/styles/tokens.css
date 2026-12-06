@@ -1,0 +1,61 @@
+/* Design tokens. Everything else reads these variables. */
+:root {
+  /* colour */
+  --bg: #ffffff;
+  --surface: #f2f2f0;
+  --surface-strong: #e8e8e5;
+  --text: #121212;
+  --text-2: #5e5e5e;
+  --border: #dededb;
+  --accent: #ff4f00;
+  --accent-text: #c23c00; /* accent dark enough for small text on white (AA) */
+  --stock-in: #1f7a3a;
+  --stock-low: #b26b00;
+  --stock-out: #8a8a8a;
+  --stock-out-text: #6b6b6b; /* AA on white for the label; the dot keeps #8A8A8A */
+  --danger: #b3261e;
+  --focus: #121212;
+
+  /* type */
+  --font-head: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* 8px grid */
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s5: 40px;
+  --s6: 48px;
+  --s8: 64px;
+  --s10: 80px;
+  --s12: 96px;
+  --s15: 120px;
+
+  --section-gap: var(--s10);
+  --page-pad: var(--s2);
+  --max-width: 1440px;
+
+  --radius-btn: 2px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --fast: 150ms;
+  --slow: 200ms;
+
+  --header-h: 64px;
+  --utility-h: 32px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-pad: var(--s4);
+    --section-gap: var(--s12);
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --page-pad: var(--s6);
+    --section-gap: var(--s15);
+  }
+}

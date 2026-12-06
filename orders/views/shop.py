@@ -4,7 +4,7 @@ from common.roles import CUSTOMER
 
 from ..services import CheckoutService, CustomerService
 from . import serializers as s
-from .base import SALES, api, body, get_bool, get_int, get_list, get_str, ok
+from .base import SALES, api, body, catalogue_query, get_bool, get_int, get_list, get_str, ok
 
 
 class ShopViews:
@@ -14,9 +14,22 @@ class ShopViews:
 
     @api(public=True)
     def search(self, request):
-        """FR-OP-01: anyone may browse; only sellable SKUs, with available quantity."""
-        results = self.checkout.search(request.GET.get("q", ""), request.GET.get("category"))
+        """FR-OP-01: anyone may browse; only sellable SKUs, with available quantity.
+
+        GET /api/shop/catalogue/?q=&type=&brand=&spec.<key>=a,b&category=
+        """
+        results = self.checkout.search(catalogue_query(request), request.GET.get("category"))
         return ok([{**s.dto(sku), "available": available} for sku, available in results])
+
+    @api(public=True)
+    def product_types(self, request):
+        """GET /api/shop/product-types/ — the category tree, with the spec fields shoppers can filter by."""
+        return ok(s.dto(self.checkout.product_types()))
+
+    @api(public=True)
+    def brands(self, request):
+        """GET /api/shop/brands/"""
+        return ok(self.checkout.brands())
 
     @api(CUSTOMER)
     def basket(self, request):

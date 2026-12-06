@@ -38,6 +38,8 @@ urlpatterns = [
     path("me/", route(GET=me.me)),
     # F1 catalogue
     path("products/", route(GET=products.list, POST=products.create)),
+    path("product-types/", route(GET=products.product_types, POST=products.create_type)),
+    path("brands/", route(GET=products.brands, POST=products.create_brand)),
     path(
         "products/<int:product_id>/",
         route(GET=products.product_detail, PATCH=products.edit_product),

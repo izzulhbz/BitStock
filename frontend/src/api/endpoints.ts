@@ -1,0 +1,71 @@
+// Typed wrappers for the API endpoints the frontend uses.
+import { query, request } from "./client";
+import type {
+  AdjustmentReason,
+  Address,
+  CancelResult,
+  CatalogueItem,
+  Customer,
+  DeliveryMethod,
+  InventoryMe,
+  OrderDetail,
+  OrderSummary,
+  ProductType,
+  Quote,
+  SkuStock,
+  StaffSku,
+  StockUnit,
+} from "./types";
+
+type Signal = AbortSignal | undefined;
+
+export const shop = {
+  /** Public. Sellable SKUs; every word of q must match the code, name, brand or type. */
+  catalogue: (q = "", signal?: Signal) => request<CatalogueItem[]>("GET", `/shop/catalogue/${query({ q })}`, undefined, signal),
+  /** Public. The category tree, parents first, each with its spec fields. */
+  productTypes: (signal?: Signal) => request<ProductType[]>("GET", "/shop/product-types/", undefined, signal),
+  /** Public. Brand names, A to Z. */
+  brands: (signal?: Signal) => request<string[]>("GET", "/shop/brands/", undefined, signal),
+  basket: (method?: DeliveryMethod | null, signal?: Signal) =>
+    request<Quote>("GET", `/shop/basket/${query({ delivery_method: method })}`, undefined, signal),
+  addLine: (sku_code: string, qty: number) => request<Quote>("POST", "/shop/basket/lines/", { sku_code, qty }),
+  setLine: (sku_code: string, qty: number) =>
+    request<Quote>("PATCH", `/shop/basket/lines/${encodeURIComponent(sku_code)}/`, { qty }),
+  removeLine: (sku_code: string) => request<Quote>("DELETE", `/shop/basket/lines/${encodeURIComponent(sku_code)}/`),
+  checkout: (body: { delivery_method: DeliveryMethod; address_id: number; payment_token: string; accept_back_order?: boolean }) =>
+    request<OrderDetail>("POST", "/shop/checkout/", body),
+};
+
+export interface Registration {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  address: { line1: string; line2?: string; postal_code: string };
+}
+
+export const customers = {
+  register: (body: Registration) => request<Customer>("POST", "/customers/register/", body),
+  me: (signal?: Signal) => request<Customer>("GET", "/customers/me/", undefined, signal),
+  addAddress: (body: { line1: string; line2?: string; postal_code: string; is_default?: boolean }) =>
+    request<Address>("POST", "/customers/me/addresses/", body),
+};
+
+export const orders = {
+  list: (signal?: Signal) => request<OrderSummary[]>("GET", "/orders/", undefined, signal),
+  get: (orderNo: string, signal?: Signal) =>
+    request<OrderDetail>("GET", `/orders/${encodeURIComponent(orderNo)}/`, undefined, signal),
+  cancel: (orderNo: string) => request<CancelResult>("POST", `/orders/${encodeURIComponent(orderNo)}/cancel/`, {}),
+  cancelLine: (orderNo: string, lineNo: number) =>
+    request<CancelResult>("POST", `/orders/${encodeURIComponent(orderNo)}/lines/${lineNo}/cancel/`, {}),
+};
+
+export const inventory = {
+  me: (signal?: Signal) => request<InventoryMe>("GET", "/me/", undefined, signal),
+  skus: (params: { q?: string; category?: string; active?: boolean }, signal?: Signal) =>
+    request<StaffSku[]>("GET", `/products/${query(params)}`, undefined, signal),
+  stock: (code: string, signal?: Signal) =>
+    request<SkuStock>("GET", `/skus/${encodeURIComponent(code)}/stock/`, undefined, signal),
+  adjust: (unitRef: string, qty_change: number, reason: AdjustmentReason) =>
+    request<StockUnit>("POST", `/stock-units/${encodeURIComponent(unitRef)}/adjust/`, { qty_change, reason }),
+};

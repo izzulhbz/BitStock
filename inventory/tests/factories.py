@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from inventory import container
 from inventory.enums import ProductCategory, TrackingMethod, TrustGroup
+from inventory.models import ProductType
 from inventory.views.base import MANAGER, STAFF
 
 PASSWORD = "test-pass-123"
@@ -26,13 +27,20 @@ def staff() -> User:
     return user("stf", STAFF)
 
 
+def general_type(slug: str = "general") -> str:
+    """A product type for test products (created once per test); returns its slug."""
+    if not ProductType.objects.filter(slug=slug).exists():
+        container.catalogue().create_type(slug, slug.replace("-", " ").title())
+    return slug
+
+
 def batch_sku(code="RES-10K", reorder_point=10, category=ProductCategory.STANDARD):
-    product = container.catalogue().create_product(f"Product {code}", category, "")
+    product = container.catalogue().create_product(f"Product {code}", general_type(), None, category)
     return container.catalogue().add_sku(product.pk, code, {}, 1, "0.05", TrackingMethod.BATCH, reorder_point, 100)
 
 
 def serial_sku(code="RPI5-4GB", reorder_point=1):
-    product = container.catalogue().create_product(f"Product {code}", ProductCategory.STANDARD, "")
+    product = container.catalogue().create_product(f"Product {code}", general_type(), None, ProductCategory.STANDARD)
     return container.catalogue().add_sku(product.pk, code, {}, 46, "85.00", TrackingMethod.SERIAL, reorder_point, 5)
 
 

@@ -29,6 +29,8 @@ urlpatterns = [
     path("customers/<str:customer_id>/addresses/", route(POST=customers.add_address_for)),
     # F2 shop and checkout
     path("shop/catalogue/", route(GET=shop.search)),
+    path("shop/product-types/", route(GET=shop.product_types)),
+    path("shop/brands/", route(GET=shop.brands)),
     path("shop/basket/", route(GET=shop.basket)),
     path("shop/basket/lines/", route(POST=shop.add_line)),
     path("shop/basket/lines/<str:sku_code>/", route(PATCH=shop.set_line, DELETE=shop.remove_line)),

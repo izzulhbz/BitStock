@@ -8,6 +8,7 @@ from django.utils import timezone
 from common.roles import CUSTOMER_SERVICE, OPERATIONS_MANAGER, SALES_STAFF, WAREHOUSE_STAFF
 from inventory import container as inventory
 from inventory.enums import TrackingMethod, TrustGroup
+from inventory.tests.factories import general_type
 from orders import container
 
 PASSWORD = "test-pass-123"
@@ -44,7 +45,7 @@ def customer(name="Alice"):
 
 
 def sku(code: str, price: str, weight_g: int = 100, category: str = "STANDARD", serial: bool = False):
-    product = inventory.catalogue().create_product(f"Product {code}", category, "")
+    product = inventory.catalogue().create_product(f"Product {code}", general_type(), None, category)
     tracking = TrackingMethod.SERIAL if serial else TrackingMethod.BATCH
     return inventory.catalogue().add_sku(product.pk, code, {}, weight_g, price, tracking, 0, 10)
 

@@ -8,6 +8,14 @@ class ProductCategory(models.TextChoices):
     BATTERY = "BATTERY", "Battery-containing"
 
 
+class SpecKind(models.TextChoices):
+    """How a product type's spec field is stored and compared."""
+
+    TEXT = "TEXT", "Text"
+    NUMBER = "NUMBER", "Number"
+    BOOLEAN = "BOOLEAN", "Yes or no"
+
+
 class TrackingMethod(models.TextChoices):
     BATCH = "BATCH", "Batch-tracked"
     SERIAL = "SERIAL", "Serial-tracked"

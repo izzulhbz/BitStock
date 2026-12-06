@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Bright Current API",
+    "name": "Bitstock API",
     "description": "Inventory (Module 2) and Orders (Module 1). Run `python manage.py seed_demo --reset` first.\n\nAuth is HTTP Basic. Set {{password}} to DEMO_PASSWORD from your .env. Each request names the demo user it runs as; the collection default is the Warehouse Staff user.\n\nThe Orders folders are meant to run in order (Run collection works): later requests use IDs that earlier requests save into collection variables.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -177,7 +177,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/products/?q=usb&category=&active=true",
+                  "raw": "{{baseUrl}}/products/?q=usb&type=&brand=&category=&active=true",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -191,6 +191,14 @@
                       "value": "usb"
                     },
                     {
+                      "key": "type",
+                      "value": ""
+                    },
+                    {
+                      "key": "brand",
+                      "value": ""
+                    },
+                    {
                       "key": "category",
                       "value": ""
                     },
@@ -200,7 +208,137 @@
                     }
                   ]
                 },
+                "description": "Filters: q (every word must match code, name, brand or type), type (includes subtypes), brand (ignores case), category, active, and spec.<key>=a,b for spec values (any value of a key, every key)."
+              }
+            },
+            {
+              "name": "List product types",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/product-types/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "product-types",
+                    ""
+                  ]
+                },
+                "description": "Parents first, each with its spec fields (inherited ones included)."
+              }
+            },
+            {
+              "name": "Create product type",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/product-types/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "product-types",
+                    ""
+                  ]
+                },
+                "description": "Manager only. kind is TEXT, NUMBER or BOOLEAN. A child type inherits its parent's spec fields. 409 if the slug exists.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"slug\": \"cases\",\n  \"name\": \"Cases\",\n  \"parent_slug\": \"components\",\n  \"spec_fields\": [\n    {\n      \"key\": \"form_factor\",\n      \"label\": \"Form factor\",\n      \"kind\": \"TEXT\",\n      \"filterable\": true\n    },\n    {\n      \"key\": \"colour\",\n      \"label\": \"Colour\",\n      \"kind\": \"TEXT\",\n      \"filterable\": true\n    },\n    {\n      \"key\": \"side_panel\",\n      \"label\": \"Side panel\",\n      \"kind\": \"TEXT\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{managerUser}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{password}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "List brands",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    ""
+                  ]
+                },
                 "description": ""
+              }
+            },
+            {
+              "name": "Create brand",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/brands/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "brands",
+                    ""
+                  ]
+                },
+                "description": "Manager only. 409 if the name exists, ignoring case.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Fractal Design\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "basic",
+                  "basic": [
+                    {
+                      "key": "username",
+                      "value": "{{managerUser}}",
+                      "type": "string"
+                    },
+                    {
+                      "key": "password",
+                      "value": "{{password}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               }
             },
             {
@@ -223,10 +361,10 @@
                     ""
                   ]
                 },
-                "description": "",
+                "description": "Needs a product type (type_slug). Specs are checked against the type's spec fields. The brand must exist.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"Jumper Wires 20cm\",\n  \"category\": \"STANDARD\",\n  \"description\": \"Male-to-male, 40 pack\",\n  \"skus\": [\n    {\n      \"code\": \"JMP-MM-20\",\n      \"variant\": {\n        \"type\": \"male-male\"\n      },\n      \"unit_weight_g\": 25,\n      \"unit_price\": \"2.40\",\n      \"tracking\": \"BATCH\",\n      \"reorder_point\": 20,\n      \"reorder_qty\": 100\n    }\n  ]\n}",
+                  "raw": "{\n  \"name\": \"Fractal Design North ATX Case\",\n  \"type_slug\": \"cases\",\n  \"brand\": \"Fractal Design\",\n  \"category\": \"FRAGILE\",\n  \"specs\": {\n    \"form_factor\": \"ATX\",\n    \"side_panel\": \"Tempered glass\"\n  },\n  \"warranty_months\": 24,\n  \"description\": \"Mid-tower with a walnut front panel.\",\n  \"skus\": [\n    {\n      \"code\": \"CASE-NORTH-BLK\",\n      \"variant\": {\n        \"colour\": \"Charcoal black\"\n      },\n      \"unit_weight_g\": 7600,\n      \"unit_price\": \"189.00\",\n      \"tracking\": \"BATCH\",\n      \"reorder_point\": 2,\n      \"reorder_qty\": 6\n    },\n    {\n      \"code\": \"CASE-NORTH-WHT\",\n      \"variant\": {\n        \"colour\": \"Chalk white\"\n      },\n      \"unit_weight_g\": 7600,\n      \"unit_price\": \"189.00\",\n      \"tracking\": \"BATCH\",\n      \"reorder_point\": 2,\n      \"reorder_qty\": 6\n    }\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -339,10 +477,10 @@
                     ""
                   ]
                 },
-                "description": "",
+                "description": "Product 1 is the Corsair Vengeance DDR5 kit. The variant holds spec values of the product's type and must differ from the product's other SKUs (here 96GB next to the 32GB and 64GB kits).",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"code\": \"RPI5-16GB\",\n  \"variant\": {\n    \"ram\": \"16GB\"\n  },\n  \"unit_weight_g\": 46,\n  \"unit_price\": \"169.00\",\n  \"tracking\": \"SERIAL\",\n  \"reorder_point\": 1,\n  \"reorder_qty\": 3\n}",
+                  "raw": "{\n  \"code\": \"RAM-VEN-96\",\n  \"variant\": {\n    \"capacity_gb\": 96,\n    \"modules\": \"2 x 48GB\"\n  },\n  \"unit_weight_g\": 80,\n  \"unit_price\": \"399.00\",\n  \"tracking\": \"BATCH\",\n  \"reorder_point\": 1,\n  \"reorder_qty\": 5\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -372,13 +510,13 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/skus/RES-10K/",
+                  "raw": "{{baseUrl}}/skus/PASTE-MX4-4G/",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "skus",
-                    "RES-10K",
+                    "PASTE-MX4-4G",
                     ""
                   ]
                 },
@@ -396,20 +534,20 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/skus/LCD-1602/",
+                  "raw": "{{baseUrl}}/skus/MON-DELL-27Q/",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "skus",
-                    "LCD-1602",
+                    "MON-DELL-27Q",
                     ""
                   ]
                 },
                 "description": "",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"reorder_point\": 25,\n  \"reorder_qty\": 60\n}",
+                  "raw": "{\n  \"reorder_point\": 4,\n  \"reorder_qty\": 12\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -543,13 +681,13 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/skus/RES-10K/stock/",
+                  "raw": "{{baseUrl}}/skus/PASTE-MX4-4G/stock/",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "skus",
-                    "RES-10K",
+                    "PASTE-MX4-4G",
                     "stock",
                     ""
                   ]
@@ -563,13 +701,13 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/skus/RES-10K/movements/?limit=50",
+                  "raw": "{{baseUrl}}/skus/PASTE-MX4-4G/movements/?limit=50",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "skus",
-                    "RES-10K",
+                    "PASTE-MX4-4G",
                     "movements",
                     ""
                   ],
@@ -648,7 +786,7 @@
                 "description": "line_id must be a number: replace {{lineId}} or set the variable. Serial SKUs send \"serials\": [...] instead of batch_no.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"line_id\": {{lineId}},\n  \"qty\": 40,\n  \"location_code\": \"E-01-02-B\",\n  \"batch_no\": \"LP2K-2412\"\n}",
+                  "raw": "{\n  \"line_id\": {{lineId}},\n  \"qty\": 40,\n  \"location_code\": \"E-01-02-B\",\n  \"batch_no\": \"MX3S-2412\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -682,7 +820,7 @@
                 "description": "",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"line_id\": {{lineId}},\n  \"qty\": 2,\n  \"location_code\": \"D-01-02-A\",\n  \"serials\": [\n    \"RP5-X-0001\",\n    \"RP5-X-0002\"\n  ]\n}",
+                  "raw": "{\n  \"line_id\": {{lineId}},\n  \"qty\": 2,\n  \"location_code\": \"D-01-02-A\",\n  \"serials\": [\n    \"MS46T8-0101\",\n    \"MS46T8-0102\"\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -716,7 +854,7 @@
                 "description": "",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"line_id\": {{lineId}},\n  \"qty\": 50,\n  \"location_code\": \"E-01-02-B\",\n  \"batch_no\": \"LP2K-2412\",\n  \"allow_over\": true\n}",
+                  "raw": "{\n  \"line_id\": {{lineId}},\n  \"qty\": 50,\n  \"location_code\": \"E-01-02-B\",\n  \"batch_no\": \"MX3S-2412\",\n  \"allow_over\": true\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -890,7 +1028,7 @@
                 "description": "",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"sku_code\": \"RES-10K\",\n  \"counted_qty\": 4690\n}",
+                  "raw": "{\n  \"sku_code\": \"PASTE-MX4-4G\",\n  \"counted_qty\": 290\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1151,7 +1289,7 @@
                 "description": "",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"sku_code\": \"LCD-1602\",\n  \"unit_cost\": \"1.20\"\n}",
+                  "raw": "{\n  \"sku_code\": \"MON-DELL-27Q\",\n  \"unit_cost\": \"228.00\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1186,7 +1324,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/suppliers/{{supplierId}}/skus/LCD-1602/preferred/",
+                  "raw": "{{baseUrl}}/suppliers/{{supplierId}}/skus/MON-DELL-27Q/preferred/",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -1194,7 +1332,7 @@
                     "suppliers",
                     "{{supplierId}}",
                     "skus",
-                    "LCD-1602",
+                    "MON-DELL-27Q",
                     "preferred",
                     ""
                   ]
@@ -1367,7 +1505,7 @@
                 "description": "",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"sku_code\": \"LCD-1602\"\n}",
+                  "raw": "{\n  \"sku_code\": \"MON-DELL-27Q\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1399,7 +1537,7 @@
                 "description": "",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"supplier_id\": 2,\n  \"lines\": [\n    {\n      \"sku_code\": \"RES-10K\",\n      \"qty\": 5000\n    }\n  ]\n}",
+                  "raw": "{\n  \"supplier_id\": 2,\n  \"lines\": [\n    {\n      \"sku_code\": \"PASTE-MX4-4G\",\n      \"qty\": 300\n    }\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1562,14 +1700,14 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/orders-sim/catalogue/RPI5-4GB/",
+                  "raw": "{{baseUrl}}/orders-sim/catalogue/GPU-4060TI-8G/",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "orders-sim",
                     "catalogue",
-                    "RPI5-4GB",
+                    "GPU-4060TI-8G",
                     ""
                   ]
                 },
@@ -1582,14 +1720,14 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/orders-sim/available/RES-10K/",
+                  "raw": "{{baseUrl}}/orders-sim/available/PASTE-MX4-4G/",
                   "host": [
                     "{{baseUrl}}"
                   ],
                   "path": [
                     "orders-sim",
                     "available",
-                    "RES-10K",
+                    "PASTE-MX4-4G",
                     ""
                   ]
                 },
@@ -1620,7 +1758,7 @@
                 "description": "",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"order_line_ref\": \"ORD-5001-1\",\n  \"sku_code\": \"RES-10K\",\n  \"qty\": 250\n}",
+                  "raw": "{\n  \"order_line_ref\": \"ORD-5001-1\",\n  \"sku_code\": \"PASTE-MX4-4G\",\n  \"qty\": 25\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2432,7 +2570,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/shop/catalogue/?q=&category=",
+                  "raw": "{{baseUrl}}/shop/catalogue/?q=&type=graphics-cards&brand=&category=",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -2447,9 +2585,61 @@
                       "value": ""
                     },
                     {
+                      "key": "type",
+                      "value": "graphics-cards"
+                    },
+                    {
+                      "key": "brand",
+                      "value": ""
+                    },
+                    {
                       "key": "category",
                       "value": ""
                     }
+                  ]
+                },
+                "description": "Filters: q, type (includes subtypes), brand, category, and spec.<key>=a,b. Only sellable SKUs, with how many are available.",
+                "auth": {
+                  "type": "noauth"
+                }
+              }
+            },
+            {
+              "name": "Product types (public)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/shop/product-types/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "shop",
+                    "product-types",
+                    ""
+                  ]
+                },
+                "description": "Types with their spec fields, for building filters.",
+                "auth": {
+                  "type": "noauth"
+                }
+              }
+            },
+            {
+              "name": "Brands (public)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/shop/brands/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "shop",
+                    "brands",
+                    ""
                   ]
                 },
                 "description": "",
@@ -2483,7 +2673,7 @@
                 "description": "",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"sku_code\": \"RES-10K\",\n  \"qty\": 200\n}",
+                  "raw": "{\n  \"sku_code\": \"PASTE-MX4-4G\",\n  \"qty\": 4\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2532,7 +2722,7 @@
                 "description": "",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"sku_code\": \"LCD-1602\",\n  \"qty\": 2\n}",
+                  "raw": "{\n  \"sku_code\": \"SSD-990P-1TB\",\n  \"qty\": 1\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -2567,7 +2757,7 @@
                   }
                 ],
                 "url": {
-                  "raw": "{{baseUrl}}/shop/basket/lines/RES-10K/",
+                  "raw": "{{baseUrl}}/shop/basket/lines/PASTE-MX4-4G/",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -2575,14 +2765,14 @@
                     "shop",
                     "basket",
                     "lines",
-                    "RES-10K",
+                    "PASTE-MX4-4G",
                     ""
                   ]
                 },
                 "description": "",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"qty\": 150\n}",
+                  "raw": "{\n  \"qty\": 3\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3037,7 +3227,7 @@
                     ""
                   ]
                 },
-                "description": "Order D holds every Raspberry Pi 5 8GB. Cancelling it puts the stock back, and Inventory's back-in-stock event reserves bob's back-ordered line in order E.",
+                "description": "Order D holds every RTX 4060 Ti 16GB card. Cancelling it puts the stock back, and Inventory's back-in-stock event reserves bob's back-ordered line in order E.",
                 "body": {
                   "mode": "raw",
                   "raw": "{}",

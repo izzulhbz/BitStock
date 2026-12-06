@@ -6,7 +6,7 @@ from contracts import ProductCatalogue, StockReservation, StockReturn
 
 from ..events import RecentEventsListener
 from . import serializers as s
-from .base import api, body, get_int, get_str, ok
+from .base import api, body, catalogue_query, get_int, get_str, ok
 
 
 class OrdersSimViews:
@@ -24,7 +24,7 @@ class OrdersSimViews:
 
     @api()
     def search(self, request):
-        return ok(s.dto(self.catalogue.search(request.GET.get("q", ""))))
+        return ok(s.dto(self.catalogue.search(catalogue_query(request))))
 
     @api()
     def get_sku(self, request, code: str):
