@@ -27,6 +27,13 @@ class PurchaseOrderViews:
         return ok(self.restock.low_stock())
 
     @api()
+    def supplier_options(self, request, code: str):
+        """GET /api/skus/<code>/suppliers/ — who can restock the SKU, with the strategy's pick marked (FR-RR-04)."""
+        options = self.restock.supplier_options(code)
+        best = self.restock.recommend(options)
+        return ok([s.supplier_option(o, recommended=o is best) for o in options])
+
+    @api()
     def suggest(self, request):
         """POST /api/purchase-orders/suggest/ — {sku_code} (FR-RR-03)."""
         po = self.restock.suggest_po(get_str(body(request), "sku_code"), request.user)

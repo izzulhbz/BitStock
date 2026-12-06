@@ -12,6 +12,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from contracts import CatalogueQuery
 
+from . import ratelimit
 from .errors import DomainError
 from .roles import STAFF_ROLES
 
@@ -27,6 +28,11 @@ def error(status: int, message: str, **details) -> JsonResponse:
 
 # ---------------------------------------------------------------- auth
 def _basic_auth_user(request: HttpRequest):
+    """The user named by the Basic auth header, or None. Raises RateLimited while sign-ins are blocked.
+
+    Every request carries the credentials, so failed attempts are counted here: per email or username
+    (guessing one account's password) and per IP address (trying many accounts).
+    """
     header = request.META.get("HTTP_AUTHORIZATION", "")
     if not header.lower().startswith("basic "):
         return None
@@ -35,7 +41,24 @@ def _basic_auth_user(request: HttpRequest):
     except (binascii.Error, UnicodeDecodeError):
         return None
     username, _, password = decoded.partition(":")
-    return authenticate(request, username=username, password=password)
+    ip = ratelimit.client_ip(request)
+    wait = max(ratelimit.retry_after("login_user", username), ratelimit.retry_after("login_ip", ip))
+    if wait:
+        raise ratelimit.RateLimited(
+            f"Too many sign-in attempts. Try again in {ratelimit.wait_text(wait)}.", retry_after=wait)
+    user = authenticate(request, username=username, password=password)
+    if user is None:
+        ratelimit.hit("login_user", username)
+        ratelimit.hit("login_ip", ip)
+    else:
+        ratelimit.reset("login_user", username)
+    return user
+
+
+def _rate_limited(exc) -> JsonResponse:
+    response = error(429, exc.message, retry_after=exc.retry_after)
+    response["Retry-After"] = str(exc.retry_after)
+    return response
 
 
 def roles_of(user) -> set[str]:
@@ -56,7 +79,10 @@ def api(*roles: str, public: bool = False):
     def decorator(handler):
         @wraps(handler)
         def wrapper(self, request: HttpRequest, *args, **kwargs):
-            user = request.user if request.user.is_authenticated else _basic_auth_user(request)
+            try:
+                user = request.user if request.user.is_authenticated else _basic_auth_user(request)
+            except ratelimit.RateLimited as exc:
+                return _rate_limited(exc)
             if not public:
                 if user is None or not user.is_active:
                     response = error(401, "Authentication required. Use HTTP Basic auth.")
@@ -69,6 +95,8 @@ def api(*roles: str, public: bool = False):
                 request.user = user
             try:
                 return handler(self, request, *args, **kwargs)
+            except ratelimit.RateLimited as exc:
+                return _rate_limited(exc)
             except DomainError as exc:
                 return error(exc.status, exc.message, **exc.details)
             except ValidationError as exc:

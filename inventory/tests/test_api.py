@@ -3,6 +3,9 @@ import base64
 
 from django.test import TestCase
 
+from inventory import container
+from inventory.enums import TrustGroup
+
 from . import factories as f
 
 
@@ -89,3 +92,31 @@ class ApiTests(TestCase):
         self.assertEqual(low[0]["sku_code"], "USBC-1M")
         csv = self.client.get("/api/reports/stock_levels/csv/", **self.m)
         self.assertEqual(csv["Content-Type"], "text/csv")
+
+    def test_supplier_options_for_restocking(self):
+        sku = f.batch_sku("RAM-16G")
+        slow = f.supplier("SlowParts", TrustGroup.LONG_CREDIT, lead=14)
+        quick = f.supplier("QuickChip", TrustGroup.QUICK_TURNAROUND, lead=3)
+        fresh = f.supplier("NewCo", TrustGroup.NEW_UNTESTED, lead=2)
+        suppliers = container.suppliers()
+        suppliers.link_sku(slow.pk, sku.code, "30.00")
+        suppliers.link_sku(quick.pk, sku.code, "34.00")
+        suppliers.link_sku(fresh.pk, sku.code, "28.00")
+        suppliers.set_preferred(slow.pk, sku.code)
+
+        r = self.client.get(f"/api/skus/{sku.code}/suppliers/", **self.s)
+        self.assertEqual(r.status_code, 200)
+        rows = r.json()
+        self.assertEqual([o["supplier"]["name"] for o in rows], ["NewCo", "QuickChip", "SlowParts"])  # fastest first
+        self.assertEqual([o["supplier"]["name"] for o in rows if o["recommended"]], ["SlowParts"])  # preferred wins
+        self.assertEqual(float(rows[2]["unit_cost"]), 30.0)
+
+        # restock from the chosen supplier: the PO carries the product name and tracking for receiving
+        r = self.post("/api/purchase-orders/", {"supplier_id": fresh.pk, "lines": [{"sku_code": sku.code, "qty": 10}]}, self.s)
+        self.assertEqual(r.status_code, 201, r.content)
+        po = r.json()
+        self.assertTrue(po["needs_approval"])
+        self.assertEqual((po["lines"][0]["product"], po["lines"][0]["tracking"]), (sku.product.name, sku.tracking))
+        self.assertEqual(self.post(f"/api/purchase-orders/{po['id']}/send/", {}, self.s).status_code, 409)
+
+        self.assertEqual(self.client.get("/api/skus/NOPE/suppliers/", **self.s).status_code, 404)

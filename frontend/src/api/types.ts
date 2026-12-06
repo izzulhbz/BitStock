@@ -257,3 +257,60 @@ export interface ApiErrorBody {
   shortfalls?: { sku_code: string; requested: number; shortfall: number }[];
   [key: string]: unknown;
 }
+
+/** Inventory: supplier trust groups (BR-02: New untested needs manager approval) */
+export type TrustGroup = "LONG_CREDIT" | "QUICK_TURNAROUND" | "NEW_UNTESTED";
+
+export interface Supplier {
+  id: number;
+  name: string;
+  contact_email: string;
+  lead_time_days: number;
+  trust_group: TrustGroup;
+  is_active: boolean;
+}
+
+/** Inventory: GET /api/skus/<code>/suppliers/ */
+export interface SupplierOption {
+  supplier: Supplier;
+  sku_code: string;
+  unit_cost: Money;
+  is_preferred: boolean;
+  recommended: boolean;
+}
+
+/** Inventory: GET /api/purchase-orders/low-stock/ */
+export interface LowStockRow {
+  sku_code: string;
+  product: string;
+  available: number;
+  reorder_point: number;
+  reorder_qty: number;
+  on_order: number;
+}
+
+export type POStatus = "DRAFT" | "SENT" | "PARTIALLY_RECEIVED" | "RECEIVED" | "CANCELLED";
+
+export interface PurchaseOrderLine {
+  line_id: number;
+  sku_code: string;
+  product: string;
+  tracking: "BATCH" | "SERIAL";
+  qty_ordered: number;
+  qty_received: number;
+  outstanding: number;
+}
+
+/** Inventory: GET /api/purchase-orders/ */
+export interface PurchaseOrder {
+  id: number;
+  supplier: { id: number; name: string; trust_group: TrustGroup; lead_time_days: number };
+  status: POStatus;
+  needs_approval: boolean;
+  created_by: string;
+  approved_by: string | null;
+  created_at: string;
+  sent_at: string | null;
+  received_at: string | null;
+  lines: PurchaseOrderLine[];
+}

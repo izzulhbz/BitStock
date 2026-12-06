@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { customers } from "../api/endpoints";
 import { Notice, errorText } from "../components/Feedback";
+import { PASSWORD_MAX, PASSWORD_MIN, emailProblem, passwordProblem } from "../lib/validate";
 import { useAuth } from "../state/auth";
 
 function safeNext(value: string | null, fallback: string): string {
@@ -51,7 +52,7 @@ export function SignIn() {
         ) : null}
         <form onSubmit={submit} className="form-stack" noValidate>
           <div className="field">
-            <label htmlFor="si-user">Email or staff username</label>
+            <label htmlFor="si-user">Email or username</label>
             <input id="si-user" className="input" autoComplete="username" required value={username} onChange={(e) => setUsername(e.target.value)} />
           </div>
           <div className="field">
@@ -78,14 +79,33 @@ export function Register() {
   const next = safeNext(params.get("next"), "/account/orders");
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", line1: "", line2: "", postal_code: "" });
   const [error, setError] = useState<ApiError | Error>();
+  const [local, setLocal] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [busy, setBusy] = useState(false);
 
-  const set = (key: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const set = (key: keyof typeof form) => (e: ChangeEvent<HTMLInputElement>) => {
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+    if (local[key]) setLocal((l) => ({ ...l, [key]: undefined }));
+  };
+
+  // Checked here first, so obvious mistakes show at once; the server checks again.
+  const check = () => {
+    const found: Partial<Record<keyof typeof form, string>> = {
+      name: form.name.trim() ? undefined : "Enter your name.",
+      email: emailProblem(form.email),
+      phone: form.phone.trim() ? undefined : "Enter your mobile number.",
+      password: passwordProblem(form.password),
+      line1: form.line1.trim() ? undefined : "Enter the first line of your address.",
+      postal_code: /^\d{6}$/.test(form.postal_code.trim()) ? undefined : "Enter a 6-digit postal code.",
+    };
+    setLocal(found);
+    return !Object.values(found).some(Boolean);
+  };
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    setBusy(true);
     setError(undefined);
+    if (!check()) return;
+    setBusy(true);
     try {
       await customers.register({
         name: form.name.trim(),
@@ -105,6 +125,8 @@ export function Register() {
 
   // Password rules come back as a form-level list ("__all__"); show them under the password field.
   const fieldError = (name: string) => {
+    const mine = local[name as keyof typeof form];
+    if (mine) return mine;
     if (!(error instanceof ApiError)) return undefined;
     if (name === "password") return error.fieldMessage("password") ?? error.body.fields?.__all__?.join(" ");
     return error.fieldMessage(name);
@@ -124,13 +146,13 @@ export function Register() {
     <div className="wrap auth-page">
       <section className="auth-col" aria-labelledby="reg-title" style={{ maxWidth: 560 }}>
         <h1 id="reg-title">Create account</h1>
-        <form onSubmit={submit} className="form-stack">
+        <form onSubmit={submit} className="form-stack" noValidate>
           <fieldset>
             <legend>Contact</legend>
             {field("name", "Full name", { required: true, autoComplete: "name" })}
             {field("email", "Email", { required: true, type: "email", autoComplete: "email" })}
             {field("phone", "Mobile number", { required: true, type: "tel", autoComplete: "tel" })}
-            {field("password", "Password", { required: true, type: "password", autoComplete: "new-password", minLength: 8 }, "At least 8 characters, not only numbers.")}
+            {field("password", "Password", { required: true, type: "password", autoComplete: "new-password", minLength: PASSWORD_MIN, maxLength: PASSWORD_MAX }, `At least ${PASSWORD_MIN} characters, not only numbers.`)}
           </fieldset>
           <fieldset>
             <legend>Delivery address</legend>

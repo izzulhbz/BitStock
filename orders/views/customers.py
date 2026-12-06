@@ -1,4 +1,5 @@
 """F1 Customer accounts and F6 notification preferences."""
+from common import ratelimit
 from common.roles import CUSTOMER
 
 from ..services import CustomerService, NotificationService
@@ -14,6 +15,14 @@ class CustomerViews:
     # ---- customer's own account
     @api(public=True)
     def register(self, request):
+        # Every attempt counts, so a script cannot open accounts (or probe which emails exist) in bulk.
+        ip = ratelimit.client_ip(request)
+        wait = ratelimit.retry_after("register_ip", ip)
+        if wait:
+            raise ratelimit.RateLimited(
+                f"Too many accounts created from this network. Try again in {ratelimit.wait_text(wait)}.",
+                retry_after=wait)
+        ratelimit.hit("register_ip", ip)
         data = body(request)
         customer = self.customers.register(
             get_str(data, "name"), get_str(data, "email"), get_str(data, "phone"), get_str(data, "password"),

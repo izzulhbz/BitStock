@@ -1,5 +1,8 @@
 """F1 Customer accounts."""
+from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db import transaction
 
 from common.errors import Conflict, DomainError, NotFound
@@ -36,7 +39,7 @@ class CustomerService:
         if self._customers.email_taken(email):
             raise Conflict("An account with this email already exists.", field="email")
         if check_password:
-            validate_password(password)
+            self._check_password(password, email, name)
         with transaction.atomic():
             user = self._customers.create_login(email, password)
             customer = Customer(user=user, name=name, email=email, phone=phone)
@@ -136,8 +139,27 @@ class CustomerService:
         self._customers.save(address)
 
     @staticmethod
+    def _check_password(password: str | None, email: str = "", name: str = "") -> None:
+        """Django's validators (length, common, all-numeric, too like the email or name), plus an upper bound."""
+        from django.contrib.auth import get_user_model
+        if not password:
+            raise DomainError("'password' is required.", field="password")
+        if len(password) > settings.PASSWORD_MAX_LENGTH:
+            raise DomainError(f"Use at most {settings.PASSWORD_MAX_LENGTH} characters.", field="password")
+        try:
+            # an unsaved user, so the similarity check can compare against the email and name
+            validate_password(password, user=get_user_model()(username=email, email=email, first_name=name or ""))
+        except ValidationError as exc:
+            raise DomainError(" ".join(exc.messages), field="password") from None
+
+    @staticmethod
     def _clean_email(email: str | None) -> str:
+        """FR-CU-01: one well-formed address (name@domain.tld), stored in lower case."""
         email = (email or "").strip().lower()
-        if not email or "@" not in email:
-            raise DomainError("A valid 'email' is required.", field="email")
+        if not email:
+            raise DomainError("'email' is required.", field="email")
+        try:
+            validate_email(email)
+        except ValidationError:
+            raise DomainError("Enter a valid email address, like name@example.com.", field="email") from None
         return email

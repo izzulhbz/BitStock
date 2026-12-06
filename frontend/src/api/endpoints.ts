@@ -8,13 +8,18 @@ import type {
   Customer,
   DeliveryMethod,
   InventoryMe,
+  LowStockRow,
   OrderDetail,
+  OrderStatus,
   OrderSummary,
+  POStatus,
   ProductType,
+  PurchaseOrder,
   Quote,
   SkuStock,
   StaffSku,
   StockUnit,
+  SupplierOption,
 } from "./types";
 
 type Signal = AbortSignal | undefined;
@@ -52,7 +57,9 @@ export const customers = {
 };
 
 export const orders = {
-  list: (signal?: Signal) => request<OrderSummary[]>("GET", "/orders/", undefined, signal),
+  /** Customers get their own orders; staff get every order, filtered by status or order number. */
+  list: (signal?: Signal, filter: { status?: OrderStatus; order_no?: string } = {}) =>
+    request<OrderSummary[]>("GET", `/orders/${query(filter)}`, undefined, signal),
   get: (orderNo: string, signal?: Signal) =>
     request<OrderDetail>("GET", `/orders/${encodeURIComponent(orderNo)}/`, undefined, signal),
   cancel: (orderNo: string) => request<CancelResult>("POST", `/orders/${encodeURIComponent(orderNo)}/cancel/`, {}),
@@ -68,4 +75,27 @@ export const inventory = {
     request<SkuStock>("GET", `/skus/${encodeURIComponent(code)}/stock/`, undefined, signal),
   adjust: (unitRef: string, qty_change: number, reason: AdjustmentReason) =>
     request<StockUnit>("POST", `/stock-units/${encodeURIComponent(unitRef)}/adjust/`, { qty_change, reason }),
+};
+
+export interface ReceiveLine {
+  line_id: number;
+  qty: number;
+  location_code: string;
+  batch_no?: string;
+  serials?: string[];
+}
+
+/** Restocking: low stock, choosing a supplier, and the purchase order from draft to received. */
+export const restock = {
+  lowStock: (signal?: Signal) => request<LowStockRow[]>("GET", "/purchase-orders/low-stock/", undefined, signal),
+  suppliersFor: (code: string, signal?: Signal) =>
+    request<SupplierOption[]>("GET", `/skus/${encodeURIComponent(code)}/suppliers/`, undefined, signal),
+  orders: (status?: POStatus, signal?: Signal) =>
+    request<PurchaseOrder[]>("GET", `/purchase-orders/${query({ status })}`, undefined, signal),
+  create: (supplier_id: number, lines: { sku_code: string; qty: number }[]) =>
+    request<PurchaseOrder>("POST", "/purchase-orders/", { supplier_id, lines }),
+  approve: (id: number) => request<PurchaseOrder>("POST", `/purchase-orders/${id}/approve/`, {}),
+  send: (id: number) => request<PurchaseOrder>("POST", `/purchase-orders/${id}/send/`, {}),
+  cancel: (id: number) => request<PurchaseOrder>("POST", `/purchase-orders/${id}/cancel/`, {}),
+  receive: (id: number, body: ReceiveLine) => request<StockUnit[]>("POST", `/purchase-orders/${id}/receive/`, body),
 };

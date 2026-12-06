@@ -75,6 +75,16 @@ class RestockService(StockEventListener):
     def get(self, po_id: int) -> PurchaseOrder:
         return self._orders.get(po_id)
 
+    def supplier_options(self, sku_code: str) -> list[SupplierSku]:
+        """Active suppliers that sell the SKU, fastest first, for a person choosing whom to restock from."""
+        sku = self._products.get_sku(sku_code)
+        options = self._suppliers.options_for(sku.code)
+        return sorted(options, key=lambda o: (o.supplier.lead_time_days, o.unit_cost, o.supplier.name))
+
+    def recommend(self, options: list[SupplierSku]) -> SupplierSku | None:
+        """The option the supplier strategy would pick on its own (as suggest_po does)."""
+        return self._select(options) if options else None
+
     # ---- commands
     def suggest_po(self, sku_code: str, user=None) -> PurchaseOrder:
         sku = self._products.get_sku(sku_code)

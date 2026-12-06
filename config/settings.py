@@ -77,12 +77,27 @@ else:
         }
     }
 
+PASSWORD_MIN_LENGTH = 8
+PASSWORD_MAX_LENGTH = 128  # long enough for passphrases; caps the work a single hash can be made to do
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": PASSWORD_MIN_LENGTH}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+
+# Rate limits: (attempts, window in seconds), counted in the cache below.
+# One process (runserver) shares an in-memory cache; with several workers, point CACHES at Redis or
+# Memcached so they share counts.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "bitstock"}}
+RATE_LIMITS = {
+    "login_user": (5, 15 * 60),     # failed sign-ins for one email or username
+    "login_ip": (20, 15 * 60),      # failed sign-ins from one IP address, any account
+    "register_ip": (5, 60 * 60),    # new accounts from one IP address
+}
+# Off while the test runner runs (tests share one cache and one IP); the rate-limit tests switch it on.
+import sys  # noqa: E402
+RATE_LIMIT_ENABLED = env_bool("RATE_LIMIT_ENABLED", "test" not in sys.argv[1:2])
 
 LANGUAGE_CODE = "en-gb"
 TIME_ZONE = "Asia/Singapore"

@@ -51,6 +51,7 @@ urlpatterns = [
     # F2 stock
     path("skus/<str:code>/stock/", route(GET=stock.sku_stock)),
     path("skus/<str:code>/movements/", route(GET=stock.history)),
+    path("skus/<str:code>/suppliers/", route(GET=purchase_orders.supplier_options)),
     path("stock-units/<str:unit_ref>/quarantine/", route(POST=stock.quarantine)),
     # F3 receiving and moves
     path("purchase-orders/<int:po_id>/receive/", route(POST=receiving.receive)),

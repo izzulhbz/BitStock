@@ -145,10 +145,21 @@ def supplier_sku(link: SupplierSku) -> dict:
     }
 
 
+def supplier_option(link: SupplierSku, recommended: bool = False) -> dict:
+    return {
+        "supplier": supplier(link.supplier),
+        "sku_code": link.sku.code,
+        "unit_cost": link.unit_cost,
+        "is_preferred": link.is_preferred,
+        "recommended": recommended,
+    }
+
+
 def purchase_order(po: PurchaseOrder) -> dict:
     return {
         "id": po.pk,
-        "supplier": {"id": po.supplier_id, "name": po.supplier.name, "trust_group": po.supplier.trust_group},
+        "supplier": {"id": po.supplier_id, "name": po.supplier.name, "trust_group": po.supplier.trust_group,
+                     "lead_time_days": po.supplier.lead_time_days},
         "status": po.status,
         "needs_approval": po.needs_approval(),
         "created_by": po.created_by.username if po.created_by else "system",
@@ -160,10 +171,12 @@ def purchase_order(po: PurchaseOrder) -> dict:
             {
                 "line_id": line.pk,
                 "sku_code": line.sku.code,
+                "product": line.sku.product.name,
+                "tracking": line.sku.tracking,
                 "qty_ordered": line.qty_ordered,
                 "qty_received": line.qty_received,
                 "outstanding": line.outstanding(),
             }
-            for line in po.lines.select_related("sku").order_by("pk")
+            for line in po.lines.select_related("sku__product").order_by("pk")
         ],
     }

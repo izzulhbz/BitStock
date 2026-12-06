@@ -1,7 +1,8 @@
 """HTTP tests: public registration, roles, record isolation and the checkout flow through the JSON API."""
 import base64
 
-from django.test import TestCase
+from django.core.cache import cache
+from django.test import TestCase, override_settings
 
 from inventory import container as inventory
 from inventory.enums import TrackingMethod
@@ -108,6 +109,24 @@ class OrdersApiTests(TestCase):
         self.assertEqual(r.status_code, 400)
         self.assertIn("postal_code", r.json()["fields"])
 
+    def _register_with(self, email, password):
+        return self.post("/api/customers/register/", {
+            "name": "Erin", "email": email, "phone": "+65 9000 0000", "password": password,
+            "address": {"line1": "1 Test Road", "postal_code": "123456"},
+        })
+
+    def test_registration_needs_a_well_formed_email(self):
+        for email in ("erin@", "erin@example", "erin example@test.com", "@example.com", "erin@@example.com"):
+            r = self._register_with(email, "a-good-pass-2026")
+            self.assertEqual((r.status_code, r.json()["field"]), (400, "email"), email)
+        self.assertEqual(self._register_with("  Erin@Example.COM ", "a-good-pass-2026").json()["email"], "erin@example.com")
+
+    def test_registration_password_rules(self):
+        for password in ("short1!", "12345678901", "x" * 129, "password123"):
+            r = self._register_with("frank@example.com", password)
+            self.assertEqual((r.status_code, r.json()["field"]), (400, "password"), password)
+        self.assertEqual(self._register_with("frank@example.com", "a-good-pass-2026").status_code, 201)
+
     def test_shop_filters_by_type_brand_and_specs(self):
         c = inventory.catalogue()
         c.create_type("monitors", "Monitors", spec_fields=[
@@ -141,3 +160,55 @@ class OrdersApiTests(TestCase):
         self.assertEqual(rows["GPU-16G"]["specs"], {"length_mm": 199, "vram_gb": 16})
         self.assertEqual((rows["GPU-8G"]["name"], rows["GPU-8G"]["variant"]), ("Ventus 2X", {"vram_gb": 8}))
 
+
+
+@override_settings(RATE_LIMIT_ENABLED=True, RATE_LIMITS={
+    "login_user": (3, 900), "login_ip": (6, 900), "register_ip": (2, 3600)})
+class RateLimitTests(TestCase):
+    """Failed sign-ins and new accounts are limited per account and per IP address."""
+
+    def setUp(self):
+        cache.clear()
+        self.user = f.service().username
+
+    def tearDown(self):
+        cache.clear()
+
+    def me(self, username, password):
+        return self.client.get("/api/orders/", **basic(username, password))
+
+    def test_an_account_is_locked_after_repeated_wrong_passwords(self):
+        for _ in range(3):
+            self.assertEqual(self.me(self.user, "wrong-password").status_code, 401)
+        r = self.me(self.user, f.PASSWORD)  # even the right password waits out the lock
+        self.assertEqual(r.status_code, 429)
+        self.assertIn("Too many sign-in attempts", r.json()["error"])
+        self.assertGreater(int(r["Retry-After"]), 0)
+
+    def test_a_good_sign_in_clears_the_count(self):
+        for _ in range(2):
+            self.me(self.user, "wrong-password")
+        self.assertEqual(self.me(self.user, f.PASSWORD).status_code, 200)
+        for _ in range(2):
+            self.assertEqual(self.me(self.user, "wrong-password").status_code, 401)
+        self.assertEqual(self.me(self.user, f.PASSWORD).status_code, 200)
+
+    def test_one_address_trying_many_accounts_is_blocked(self):
+        for n in range(6):
+            self.assertEqual(self.me(f"nobody{n}@example.com", "guess").status_code, 401)
+        self.assertEqual(self.me(self.user, f.PASSWORD).status_code, 429)
+        # another address is not affected
+        r = self.client.get("/api/orders/", REMOTE_ADDR="10.0.0.9", **basic(self.user, f.PASSWORD))
+        self.assertEqual(r.status_code, 200)
+
+    def test_registrations_are_limited_per_address(self):
+        def register(n):
+            return self.client.post("/api/customers/register/", {
+                "name": "Gina", "email": f"gina{n}@example.com", "phone": "1", "password": "a-good-pass-2026",
+                "address": {"line1": "1 Test Road", "postal_code": "123456"},
+            }, content_type="application/json")
+        self.assertEqual(register(1).status_code, 201)
+        self.assertEqual(register(2).status_code, 201)
+        r = register(3)
+        self.assertEqual(r.status_code, 429)
+        self.assertIn("Retry-After", r)
