@@ -1,7 +1,7 @@
 """Abstract contracts the Orders module calls, and the listener it implements."""
 from abc import ABC, abstractmethod
 
-from .dtos import ReservationResult, SkuDTO
+from .dtos import AllocationDTO, ReservationResult, SkuDTO
 
 
 class ProductCatalogue(ABC):
@@ -24,6 +24,10 @@ class StockReservation(ABC):
 
     @abstractmethod
     def commit(self, order_line_ref: str) -> None: ...
+
+    @abstractmethod
+    def allocations(self, order_line_ref: str) -> list[AllocationDTO]:
+        """The units held for an order line, sorted by location code (for pick lists and returns)."""
 
 
 class StockReturn(ABC):

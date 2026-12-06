@@ -32,6 +32,13 @@ class ReservationTests(TestCase):
         self.assertEqual((self.old.qty_reserved, self.new.qty_reserved), (6, 2))
         self.assertEqual(self.service.available("RES-10K"), 12)
 
+    def test_allocations_list_units_by_location(self):
+        self.service.reserve("ORD-1-1", "RES-10K", 8)
+        allocations = self.service.allocations("ORD-1-1")
+        self.assertEqual([(a.unit_ref, a.qty) for a in allocations], [(self.old.unit_ref, 6), (self.new.unit_ref, 2)])
+        self.assertEqual(allocations[0].location_code, self.old.location_code)
+        self.assertIsNone(allocations[0].serial_no)
+
     def test_shortfall_reserves_nothing(self):
         result = self.service.reserve("ORD-1-1", "RES-10K", 25)
         self.assertFalse(result.ok)

@@ -53,6 +53,10 @@ class OrdersSimViews:
         return ok({"order_line_ref": ref, "status": "COMMITTED"})
 
     @api()
+    def allocations(self, request, ref: str):
+        return ok(s.dto(self.reservation.allocations(ref)))
+
+    @api()
     def restock(self, request, unit_ref: str):
         data = body(request)
         unit = self.returns.restock(

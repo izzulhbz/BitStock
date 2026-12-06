@@ -85,6 +85,7 @@ urlpatterns = [
     path("orders-sim/reservations/", route(POST=orders_sim.reserve)),
     path("orders-sim/reservations/<str:ref>/release/", route(POST=orders_sim.release)),
     path("orders-sim/reservations/<str:ref>/commit/", route(POST=orders_sim.commit)),
+    path("orders-sim/reservations/<str:ref>/allocations/", route(GET=orders_sim.allocations)),
     path("orders-sim/returns/<str:unit_ref>/restock/", route(POST=orders_sim.restock)),
     path("orders-sim/returns/<str:unit_ref>/write-off/", route(POST=orders_sim.write_off)),
     path("orders-sim/events/", route(GET=orders_sim.events)),

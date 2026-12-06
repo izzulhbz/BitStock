@@ -6,10 +6,12 @@
 Demo users (password from DEMO_PASSWORD in .env):
     manager  - Inventory Manager
     staff    - Warehouse Staff
+The Orders module's seed_orders runs afterwards and adds customers and orders.
 """
 import os
 from datetime import timedelta
 
+from django.apps import apps
 from django.contrib.auth.models import Group, User
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
@@ -40,7 +42,7 @@ class Command(BaseCommand):
         staff = self._user("staff", password, STAFF)
 
         catalogue, suppliers, restock = container.catalogue(), container.suppliers(), container.restock()
-        receiving, reservations = container.receiving(), container.reservations()
+        receiving = container.receiving()
         today = timezone.localdate()
 
         # ---- catalogue
@@ -107,14 +109,12 @@ class Command(BaseCommand):
         # ---- PO 3: New untested supplier, still a draft that needs approval
         restock.create_po(horizon.pk, [{"sku_code": "USBC-2M-WHT", "qty": 100}], staff)
 
-        # ---- Orders activity through the contracts
-        reservations.reserve("ORD-1001-1", "RES-10K", 300)
-        reservations.commit("ORD-1001-1")
-        reservations.reserve("ORD-1002-1", "RPI5-4GB", 1)
-        reservations.reserve("ORD-1003-1", "RPI5-8GB", 2)  # drops to the reorder point: low-stock alert
-
-        self.stdout.write(self.style.SUCCESS("Demo data loaded."))
+        self.stdout.write(self.style.SUCCESS("Demo inventory loaded."))
         self.stdout.write("Users: 'manager' (Inventory Manager) and 'staff' (Warehouse Staff); password is DEMO_PASSWORD.")
+
+        # ---- Orders module: customers and orders, which reserve stock through the contracts
+        if apps.is_installed("orders"):
+            call_command("seed_orders", stdout=self.stdout)
 
     @staticmethod
     def _user(username: str, password: str, role: str) -> User:

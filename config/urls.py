@@ -14,6 +14,7 @@ def server_error(request):
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include("inventory.urls")),
+    path("api/", include("orders.urls")),
 ]
 
 handler404 = not_found

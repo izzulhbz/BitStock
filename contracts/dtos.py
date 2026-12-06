@@ -16,3 +16,13 @@ class SkuDTO:
 class ReservationResult:
     ok: bool
     shortfall: int = 0
+
+
+@dataclass(frozen=True)
+class AllocationDTO:
+    """One stock unit held for an order line: where to pick it and how many."""
+
+    unit_ref: str
+    location_code: str
+    qty: int
+    serial_no: str | None = None

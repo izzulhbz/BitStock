@@ -1,0 +1,106 @@
+"""HTTP tests: public registration, roles, record isolation and the checkout flow through the JSON API."""
+import base64
+
+from django.test import TestCase
+
+from . import factories as f
+
+
+def basic(username: str, password: str = f.PASSWORD) -> dict:
+    token = base64.b64encode(f"{username}:{password}".encode()).decode()
+    return {"HTTP_AUTHORIZATION": f"Basic {token}"}
+
+
+class OrdersApiTests(TestCase):
+    def setUp(self):
+        f.sku("RES", "0.50", weight_g=1)
+        f.receive("RES", 100, "A-01-01-A")
+        self.wh = basic(f.warehouse().username)
+        self.cs = basic(f.service().username)
+        self.ops = basic(f.ops().username)
+        self.sales = basic(f.sales().username)
+
+    def post(self, url, data, auth=None):
+        return self.client.post(url, data, content_type="application/json", **(auth or {}))
+
+    def register(self, email):
+        r = self.post("/api/customers/register/", {
+            "name": "Alice", "email": email, "phone": "+65 9000 0000", "password": "a-good-pass-2026",
+            "address": {"line1": "1 Test Road", "postal_code": "123456"},
+        })
+        self.assertEqual(r.status_code, 201, r.content)
+        return r.json(), basic(email, "a-good-pass-2026")
+
+    def test_register_then_shop_and_checkout(self):
+        me, auth = self.register("alice@example.com")
+        self.assertEqual(self.client.get("/api/customers/me/", **auth).json()["customer_id"], me["customer_id"])
+        self.assertEqual(self.client.get("/api/shop/catalogue/?q=RES").json()[0]["available"], 100)  # public
+
+        r = self.post("/api/shop/basket/lines/", {"sku_code": "res", "qty": 10}, auth)
+        self.assertEqual(r.status_code, 201)
+        quote = self.client.get("/api/shop/basket/?delivery_method=ONE_WEEK", **auth).json()
+        self.assertEqual((quote["subtotal"], quote["delivery_charge"], quote["total"]), ("5.00", "3.00", "8.72"))
+
+        address_id = me["addresses"][0]["id"]
+        r = self.post("/api/shop/checkout/", {"delivery_method": "ONE_WEEK", "address_id": address_id}, auth)
+        self.assertEqual(r.status_code, 201, r.content)
+        order = r.json()
+        self.assertEqual((order["status"], order["total"]), ("PAID", "8.72"))
+        self.assertEqual([o["order_no"] for o in self.client.get("/api/orders/", **auth).json()], [order["order_no"]])
+
+        # Another customer gets 404, not 403 (NFR-SE-01); staff can look it up by customer ID.
+        _, bob = self.register("bob@example.com")
+        self.assertEqual(self.client.get(f"/api/orders/{order['order_no']}/", **bob).status_code, 404)
+        r = self.client.get(f"/api/orders/?customer_id={me['customer_id']}", **self.cs)
+        self.assertEqual(len(r.json()), 1)
+        self.assertEqual(self.client.get("/api/pick-queue/", **self.wh).json()[0]["order_no"], order["order_no"])
+
+        r = self.post(f"/api/orders/{order['order_no']}/cancel", {}, auth)  # no trailing slash works too
+        self.assertEqual(r.json()["order"]["status"], "CANCELLED")
+
+    def test_declined_card_is_402_and_shortfall_is_409(self):
+        me, auth = self.register("carol@example.com")
+        address_id = me["addresses"][0]["id"]
+        self.post("/api/shop/basket/lines/", {"sku_code": "RES", "qty": 5}, auth)
+        r = self.post("/api/shop/checkout/", {"delivery_method": "NEXT_DAY", "address_id": address_id,
+                                              "payment_token": "tok_decline"}, auth)
+        self.assertEqual(r.status_code, 402)
+        self.client.patch("/api/shop/basket/lines/RES/", {"qty": 500}, content_type="application/json", **auth)
+        r = self.post("/api/shop/checkout/", {"delivery_method": "NEXT_DAY", "address_id": address_id}, auth)
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(r.json()["shortfalls"][0]["shortfall"], 400)
+
+    def test_roles(self):
+        _, customer = self.register("dan@example.com")
+        self.assertEqual(self.client.get("/api/orders/").status_code, 401)
+        self.assertEqual(self.client.get("/api/pick-queue/", **customer).status_code, 403)
+        self.assertEqual(self.client.get("/api/orders-dashboard/", **self.cs).status_code, 403)
+        self.assertEqual(self.client.get("/api/orders-dashboard/", **self.ops).status_code, 200)
+        # FR-OD-05: Customer Service sees the returns reports only.
+        self.assertEqual(self.client.get("/api/orders-reports/returns_summary/", **self.cs).status_code, 200)
+        self.assertEqual(self.client.get("/api/orders-reports/courier_performance/", **self.cs).status_code, 403)
+        r = self.client.get("/api/orders-reports/courier_performance/csv/", **self.ops)
+        self.assertEqual(r["Content-Type"], "text/csv")
+        self.assertEqual(self.client.get("/api/orders-reports/nope/", **self.ops).status_code, 404)
+        # Orders roles do not open Inventory endpoints, and Inventory roles keep working.
+        self.assertEqual(self.client.get("/api/products/", **customer).status_code, 403)
+        self.assertEqual(self.client.get("/api/products/", **self.wh).status_code, 200)
+
+    def test_in_store_order_by_sales_staff(self):
+        r = self.post("/api/customers/walk-in/", {"name": "Walk In", "phone": "+65 8000 0000"}, self.sales)
+        self.assertEqual(r.status_code, 201)
+        r = self.post("/api/shop/in-store/orders/", {"customer_id": r.json()["customer_id"], "collect_now": True,
+                                                     "lines": [{"sku_code": "RES", "qty": 3}]}, self.sales)
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual((r.json()["status"], r.json()["channel"]), ("DELIVERED", "IN_STORE"))
+        self.assertEqual(self.post("/api/customers/walk-in/", {"name": "X", "phone": "1"}, self.wh).status_code, 403)
+
+    def test_validation_errors_are_json(self):
+        r = self.post("/api/customers/register/", {"name": "No Email"})
+        self.assertEqual((r.status_code, r.json()["field"]), (400, "email"))
+        r = self.post("/api/customers/register/", {
+            "name": "Bad Postcode", "email": "e@example.com", "phone": "1", "password": "a-good-pass-2026",
+            "address": {"line1": "x", "postal_code": "12"},
+        })
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("postal_code", r.json()["fields"])

@@ -1,7 +1,7 @@
 """F7 Stock reservation for the Orders module (Facade behind the contracts)."""
 from django.db import transaction
 
-from contracts import ReservationResult, StockReservation, StockReturn
+from contracts import AllocationDTO, ReservationResult, StockReservation, StockReturn
 
 from ..enums import AdjustmentReason, MovementType, TrackingMethod
 from ..errors import Conflict, DomainError
@@ -105,6 +105,21 @@ class ReservationService(StockReservation, StockReturn):
                     )
                 )
             self._stock.save(reservation)
+
+    def allocations(self, order_line_ref: str) -> list[AllocationDTO]:
+        reservation = self._stock.get_reservation(order_line_ref)
+        result = []
+        for allocation in reservation.allocations.select_related("stock_unit"):
+            unit = allocation.stock_unit.leaf()
+            result.append(
+                AllocationDTO(
+                    unit_ref=unit.unit_ref,
+                    location_code=unit.location_code,
+                    qty=allocation.qty,
+                    serial_no=getattr(unit, "serial_no", None),
+                )
+            )
+        return sorted(result, key=lambda a: (a.location_code, a.unit_ref))
 
     # ---- StockReturn (FR-SR-06)
     def restock(self, unit_ref: str, location_code: str, qty: int = 1) -> StockUnit:

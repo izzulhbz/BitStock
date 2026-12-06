@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "inventory",
+    "orders",
 ]
 
 MIDDLEWARE = [
@@ -94,9 +95,18 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Inventory settings
 INVENTORY_SLOW_MOVING_DAYS = int(os.getenv("INVENTORY_SLOW_MOVING_DAYS", "90"))
 
+# Orders settings
+ORDERS_GST_RATE = os.getenv("ORDERS_GST_RATE", "0.09")  # Singapore GST
+ORDERS_REFUND_APPROVAL_LIMIT = os.getenv("ORDERS_REFUND_APPROVAL_LIMIT", "500")  # BR-06, S$
+ORDERS_RETURN_WINDOW_DAYS = int(os.getenv("ORDERS_RETURN_WINDOW_DAYS", "30"))  # BR-05
+ORDERS_NEXT_DAY_CUTOFF_HOUR = int(os.getenv("ORDERS_NEXT_DAY_CUTOFF_HOUR", "14"))  # BR-04, Singapore time
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
-    "loggers": {"inventory": {"handlers": ["console"], "level": "INFO"}},
+    "loggers": {
+        "inventory": {"handlers": ["console"], "level": "INFO"},
+        "orders": {"handlers": ["console"], "level": "INFO"},
+    },
 }
