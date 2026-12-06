@@ -1,16 +1,15 @@
 // Staff stock table (Inventory roles). Search, filters, low-stock highlight,
-// per-unit stock and adjustments through the Inventory API.
+// per-unit stock and adjustments through the Inventory API. The staff bar is StaffLayout's.
 import { Fragment, useMemo, useState, type FormEvent } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { inventory } from "../../api/endpoints";
 import type { AdjustmentReason, HandlingCategory, StaffSku, StockUnit } from "../../api/types";
 import { EmptyState, ErrorState, TableSkeleton, errorText } from "../../components/Feedback";
-import { Logo } from "../../components/Header";
 import { ChevronDown, ChevronRight, SortIcon } from "../../components/Icons";
+import { RequireInventory } from "../../components/StaffLayout";
 import { HANDLING_LABEL } from "../../lib/catalogue";
 import { date, money, num } from "../../lib/format";
 import { useApi } from "../../lib/useApi";
-import { useAuth } from "../../state/auth";
 
 const REASONS: { value: AdjustmentReason; label: string }[] = [
   { value: "DAMAGED", label: "Damaged" },
@@ -22,39 +21,10 @@ const REASONS: { value: AdjustmentReason; label: string }[] = [
 type SortKey = "code" | "name" | "available" | "reorder" | "price";
 
 export default function StaffInventory() {
-  const { session, ready, signOut } = useAuth();
-  if (!ready) return null;
-  if (session.kind === "guest") return <Navigate to="/sign-in?next=/staff/inventory" replace />;
-  if (session.kind !== "staff" || !session.inventory) {
-    return (
-      <main id="main" className="wrap narrow" style={{ paddingTop: 64 }}>
-        <h1>Stock</h1>
-        <p className="muted" style={{ margin: "16px 0 32px" }}>
-          This page is for warehouse staff. You are signed in as {session.username}, which has no stock access.
-        </p>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button type="button" className="btn" onClick={signOut}>Sign out</button>
-          <Link to="/" className="btn btn-outline">Back to the store</Link>
-        </div>
-      </main>
-    );
-  }
   return (
-    <>
-      <header className="staff-bar">
-        <div className="wrap">
-          <Logo />
-          <span className="eyebrow" style={{ color: "#bdbdb8" }}>Stock</span>
-          <span className="spacer" />
-          <span className="small">{session.username} · {session.roles.join(", ")}</span>
-          <Link to="/" className="small">Storefront</Link>
-          <button type="button" className="text-link small" onClick={signOut}>Sign out</button>
-        </div>
-      </header>
-      <main id="main" className="wrap staff">
-        <StockTable />
-      </main>
-    </>
+    <RequireInventory title="Stock">
+      <StockTable />
+    </RequireInventory>
   );
 }
 
@@ -161,6 +131,7 @@ function StockTable() {
                 {head("available", "Available", true)}
                 {head("reorder", "Reorder at", true)}
                 {head("price", "Price", true)}
+                <th scope="col"><span className="visually-hidden">Restock</span></th>
               </tr>
             </thead>
             <tbody>
@@ -188,10 +159,15 @@ function StockTable() {
                       </td>
                       <td className="num">{num(sku.reorder_point)}</td>
                       <td className="num">{money(sku.unit_price)}</td>
+                      <td>
+                        {sku.is_active ? (
+                          <Link to={`/staff/restock?sku=${encodeURIComponent(sku.code)}`} className={`small ${low ? "text-link" : "muted-link"}`} aria-label={`Restock ${sku.code}`}>Restock</Link>
+                        ) : null}
+                      </td>
                     </tr>
                     {expanded ? (
                       <tr className="units-row">
-                        <td colSpan={9}>
+                        <td colSpan={10}>
                           <Units code={sku.code} onChanged={list.reload} />
                         </td>
                       </tr>

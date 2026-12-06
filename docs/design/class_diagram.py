@@ -96,7 +96,8 @@ C('AdjustmentViews', 'Controller', ['- adjustments: AdjustmentService'],
 C('SupplierViews', 'Controller', ['- suppliers: SupplierService'],
   ['+ list(request)', '+ create(request)', '+ edit(request, supplier_id)', '+ link_sku(request, supplier_id)'])
 C('PurchaseOrderViews', 'Controller', ['- restock: RestockService'],
-  ['+ low_stock(request)', '+ create(request)', '+ approve(request, po_id)', '+ send(request, po_id)'])
+  ['+ list(request)', '+ low_stock(request)', '+ supplier_options(request, code)', '+ create(request)',
+   '+ approve(request, po_id)', '+ send(request, po_id)', '+ cancel(request, po_id)'])
 C('DashboardView', 'Controller', ['- reports: ReportService'], ['+ dashboard(request)', '+ report(request, name)', '+ export_csv(request, name)'])
 
 C('ProductCatalogue', 'Interface', [], ['+ get_sku(code: str) SkuDTO', '+ search(query: CatalogueQuery) list[SkuDTO]',
@@ -130,8 +131,9 @@ C('SupplierService', 'Control', ['- suppliers: SupplierRepository'],
   ['+ create(name, contact_email, lead_time_days, trust_group) Supplier', '+ update(supplier_id, changes) None',
    '+ deactivate(supplier_id) None', '+ link_sku(supplier_id, sku_code, unit_cost) None', '+ set_preferred(supplier_id, sku_code) None'])
 C('RestockService', 'Control', ['- orders: PurchaseOrderRepository', '- suppliers: SupplierRepository', '- select: SupplierSelector  (by_lead_time | by_trust_group)'],
-  ['+ low_stock() list[Sku]', '+ suggest_po(sku_code) PurchaseOrder', '+ create_po(supplier_id, lines, user) PurchaseOrder',
-   '+ approve_po(po_id, manager) None', '+ send_po(po_id) None', '+ on_low_stock(sku_code) None'])
+  ['+ low_stock() list[Sku]', '+ supplier_options(sku_code) list[SupplierSku]', '+ recommend(options) SupplierSku',
+   '+ suggest_po(sku_code) PurchaseOrder', '+ create_po(supplier_id, lines, user) PurchaseOrder',
+   '+ approve_po(po_id, manager) None', '+ send_po(po_id) None', '+ cancel_po(po_id) None', '+ on_low_stock(sku_code) None'])
 C('ReservationService', 'Control', ['- stock: StockRepository', '- log: MovementLog', '- events: StockEventPublisher'],
   ['+ available(sku_code) int', '+ reserve(order_line_ref, sku_code, qty) ReservationResult', '+ release(order_line_ref) None',
    '+ commit(order_line_ref) None', '+ restock(unit_ref, location_code) None', '+ write_off(unit_ref, reason) None',
@@ -539,7 +541,7 @@ for s, d in [('CatalogueService', 'ProductRepository'), ('StockService', 'StockR
 for s, d in [('CatalogueService', 'Product'), ('CatalogueService', 'Sku'), ('CatalogueService', 'ProductType'), ('CatalogueService', 'Brand'),
              ('StockService', 'StockUnit'), ('ReceivingService', 'PurchaseOrder'), ('ReceivingService', 'StockUnit'),
              ('AdjustmentService', 'CycleCount'), ('AdjustmentService', 'StockMovement'), ('SupplierService', 'Supplier'),
-             ('SupplierService', 'SupplierSku'), ('RestockService', 'PurchaseOrder'), ('RestockService', 'Sku'),
+             ('SupplierService', 'SupplierSku'), ('RestockService', 'PurchaseOrder'), ('RestockService', 'Sku'), ('RestockService', 'SupplierSku'),
              ('ReservationService', 'Reservation'), ('ReservationService', 'StockUnit'), ('ReportService', 'StockMovement'),
              ('ReportService', 'Sku'), ('ReportService', 'PurchaseOrder')]:
     e('uses', s, d, 'uses', ss=['bottom'])

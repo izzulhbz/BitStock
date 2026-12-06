@@ -52,7 +52,7 @@ export function Footer() {
               <ul>
                 <li><Link to="/help#about">About BitStock</Link></li>
                 <li><Link to="/help#warehouse">Our warehouse</Link></li>
-                <li><Link to="/staff/inventory">Staff sign-in</Link></li>
+                <li><Link to="/staff">Staff sign-in</Link></li>
               </ul>
             </nav>
             <nav aria-labelledby="f-business">

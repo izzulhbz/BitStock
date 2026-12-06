@@ -34,7 +34,7 @@ export function SignIn() {
       const s = await signIn(username, password);
       if (s.kind === "customer") navigate(next?.startsWith("/staff") ? "/account/orders" : safeNext(next, "/account/orders"), { replace: true });
       else if (s.kind === "staff" && s.inventory) navigate(safeNext(next?.startsWith("/staff") ? next : null, "/staff/inventory"), { replace: true });
-      else navigate("/", { replace: true });
+      else navigate(safeNext(next?.startsWith("/staff/orders") ? next : null, "/staff/orders"), { replace: true });
     } catch (err) {
       setError(err instanceof ApiError && err.status === 401 ? "That email and password do not match an account." : errorText(err));
     } finally {
@@ -47,8 +47,8 @@ export function SignIn() {
       <section className="auth-col" aria-labelledby="signin-title">
         <h1 id="signin-title">Sign in</h1>
         {next === "/checkout" ? <p className="muted">Sign in to check out. Your cart is kept.</p> : null}
-        {session.kind === "staff" && !session.inventory ? (
-          <Notice tone="warn">Signed in as {session.username}. This account has no storefront or stock access.</Notice>
+        {session.kind === "staff" ? (
+          <Notice tone="warn">Signed in as staff ({session.username}). <Link to="/staff" className="text-link">Go to staff pages</Link></Notice>
         ) : null}
         <form onSubmit={submit} className="form-stack" noValidate>
           <div className="field">

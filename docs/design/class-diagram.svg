@@ -21,7 +21,7 @@
 <path d="M1652,252 L1652,868" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M1988,238 L1988,868" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M2394,252 L2394,868" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
-<path d="M2828,252 L2828,868" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
+<path d="M2828,294 L2828,868" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M5376,266 L5376,868" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M5740,294 L5740,868" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M6146,252 L6146,868" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
@@ -57,11 +57,11 @@
 <path d="M1722,1022 L1722,3626 L1470,3626 L1470,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M1750,1022 L1750,3864 L2072,3864 L2072,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M2464,1022 L2464,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
-<path d="M2940,1064 L2940,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
-<path d="M2968,1064 L2968,3892 L2604,3892 L2604,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
+<path d="M2940,1120 L2940,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
+<path d="M2968,1120 L2968,3892 L2604,3892 L2604,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M3178,1106 L3178,4116 L1540,4116 L1540,3892 L1484,3892 L1484,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M3150,1106 L3150,3864 L2226,3864 L2226,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
-<path d="M1904,1064 L1904,1652 L1806,1652 L1806,3598 L1442,3598 L1442,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
+<path d="M1904,1064 L1904,1624 L1806,1624 L1806,3598 L1442,3598 L1442,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M1932,1064 L1932,3892 L2044,3892 L2044,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M1988,1064 L1988,2590 L2870,2590 L2870,3920" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M406,1120 L406,1694 L1148,1694 L1148,2030 L1274,2030" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
@@ -75,8 +75,9 @@
 <path d="M1778,1022 L1778,3206 L1988,3206" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M2226,1022 L2226,2030 L2198,2030" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M2254,1022 L2254,2394 L2198,2394" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
-<path d="M2898,1064 L2898,2030 L2870,2030" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
-<path d="M2674,1064 L2674,1666 L1904,1666 L1904,2464 L1470,2464" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
+<path d="M2898,1120 L2898,2030 L2870,2030" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
+<path d="M2702,1120 L2702,1638 L1904,1638 L1904,2464 L1470,2464" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
+<path d="M2674,1120 L2674,1666 L2282,1666 L2282,2422 L2198,2422" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M3094,1106 L3094,2814 L2842,2814" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M3122,1106 L3122,2772 L1456,2772 L1456,2800" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
 <path d="M1960,1064 L1960,3178 L1988,3178" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#open)"/>
@@ -234,8 +235,8 @@
 <text x="1988.0" y="557.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
 <rect x="2376.56" y="552.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
 <text x="2394.0" y="564.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
-<rect x="2810.56" y="552.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
-<text x="2828.0" y="564.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
+<rect x="2810.56" y="573.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
+<text x="2828.0" y="585.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
 <rect x="5358.56" y="559.0" width="34.8799999999992" height="16.0" fill="#ffffff"/>
 <text x="5376.0" y="571.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
 <rect x="5722.56" y="573.0" width="34.8799999999992" height="16.0" fill="#ffffff"/>
@@ -304,16 +305,16 @@
 <text x="1750.0" y="2162.8" text-anchor="middle" font-size="12" fill="#000">uses</text>
 <rect x="2446.56" y="2463.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
 <text x="2464.0" y="2475.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
-<rect x="2922.56" y="2484.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
-<text x="2940.0" y="2496.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
-<rect x="2950.56" y="2187.2" width="34.88000000000011" height="16.0" fill="#ffffff"/>
-<text x="2968.0" y="2199.2" text-anchor="middle" font-size="12" fill="#000">uses</text>
+<rect x="2922.56" y="2512.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
+<text x="2940.0" y="2524.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
+<rect x="2950.56" y="2220.8" width="34.88000000000011" height="16.0" fill="#ffffff"/>
+<text x="2968.0" y="2232.8" text-anchor="middle" font-size="12" fill="#000">uses</text>
 <rect x="3160.56" y="2603.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
 <text x="3178.0" y="2615.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
 <rect x="3132.56" y="2477.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
 <text x="3150.0" y="2489.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
-<rect x="1788.56" y="2811.6" width="34.88000000000011" height="16.0" fill="#ffffff"/>
-<text x="1806.0" y="2823.6" text-anchor="middle" font-size="12" fill="#000">uses</text>
+<rect x="1788.56" y="2405.6" width="34.88000000000011" height="16.0" fill="#ffffff"/>
+<text x="1806.0" y="2417.6" text-anchor="middle" font-size="12" fill="#000">uses</text>
 <rect x="1914.56" y="2470.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
 <text x="1932.0" y="2482.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
 <rect x="1970.56" y="1819.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
@@ -340,10 +341,12 @@
 <text x="2226.0" y="1530.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
 <rect x="2236.56" y="1700.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
 <text x="2254.0" y="1712.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
-<rect x="2880.56" y="1539.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
-<text x="2898.0" y="1551.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
-<rect x="1886.56" y="2057.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
-<text x="1904.0" y="2069.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
+<rect x="2880.56" y="1567.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
+<text x="2898.0" y="1579.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
+<rect x="1886.56" y="2043.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
+<text x="1904.0" y="2055.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
+<rect x="2264.56" y="2036.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
+<text x="2282.0" y="2048.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
 <rect x="3076.56" y="1952.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
 <text x="3094.0" y="1964.0" text-anchor="middle" font-size="12" fill="#000">uses</text>
 <rect x="3104.56" y="1931.0" width="34.88000000000011" height="16.0" fill="#ffffff"/>
@@ -758,16 +761,19 @@
 <text x="2302" y="223" font-size="12" fill="#000000">+ edit(request, supplier_id)</text>
 <text x="2302" y="238" font-size="12" fill="#000000">+ link_sku(request, supplier_id)</text>
 </g>
-<g><rect x="2744" y="112" width="168" height="140" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1"/>
-<text x="2828.0" y="127" text-anchor="middle" font-size="10" font-style="italic" fill="#000000">&lt;&lt;Boundary&gt;&gt;</text>
-<text x="2828.0" y="143" text-anchor="middle" font-size="12" font-weight="bold" fill="#000000">PurchaseOrderViews</text>
-<line x1="2744" y1="152" x2="2912" y2="152" stroke="#6c8ebf" stroke-width="1"/>
-<text x="2750" y="168" font-size="12" fill="#000000">- restock: RestockService</text>
-<line x1="2744" y1="177" x2="2912" y2="177" stroke="#6c8ebf" stroke-width="1"/>
-<text x="2750" y="193" font-size="12" fill="#000000">+ low_stock(request)</text>
-<text x="2750" y="208" font-size="12" fill="#000000">+ create(request)</text>
-<text x="2750" y="223" font-size="12" fill="#000000">+ approve(request, po_id)</text>
-<text x="2750" y="238" font-size="12" fill="#000000">+ send(request, po_id)</text>
+<g><rect x="2730" y="112" width="210" height="182" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1"/>
+<text x="2835.0" y="127" text-anchor="middle" font-size="10" font-style="italic" fill="#000000">&lt;&lt;Boundary&gt;&gt;</text>
+<text x="2835.0" y="143" text-anchor="middle" font-size="12" font-weight="bold" fill="#000000">PurchaseOrderViews</text>
+<line x1="2730" y1="152" x2="2940" y2="152" stroke="#6c8ebf" stroke-width="1"/>
+<text x="2736" y="168" font-size="12" fill="#000000">- restock: RestockService</text>
+<line x1="2730" y1="177" x2="2940" y2="177" stroke="#6c8ebf" stroke-width="1"/>
+<text x="2736" y="193" font-size="12" fill="#000000">+ list(request)</text>
+<text x="2736" y="208" font-size="12" fill="#000000">+ low_stock(request)</text>
+<text x="2736" y="223" font-size="12" fill="#000000">+ supplier_options(request, code)</text>
+<text x="2736" y="238" font-size="12" fill="#000000">+ create(request)</text>
+<text x="2736" y="253" font-size="12" fill="#000000">+ approve(request, po_id)</text>
+<text x="2736" y="268" font-size="12" fill="#000000">+ send(request, po_id)</text>
+<text x="2736" y="283" font-size="12" fill="#000000">+ cancel(request, po_id)</text>
 </g>
 <g><rect x="1904" y="112" width="182" height="126" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1"/>
 <text x="1995.0" y="127" text-anchor="middle" font-size="10" font-style="italic" fill="#000000">&lt;&lt;Boundary&gt;&gt;</text>
@@ -843,7 +849,7 @@
 <text x="2204" y="994" font-size="12" fill="#000000">+ link_sku(supplier_id, sku_code, unit_cost): None</text>
 <text x="2204" y="1009" font-size="12" fill="#000000">+ set_preferred(supplier_id, sku_code): None</text>
 </g>
-<g><rect x="2660" y="868" width="350" height="196" fill="#d5e8d4" stroke="#82b366" stroke-width="1"/>
+<g><rect x="2660" y="868" width="350" height="252" fill="#d5e8d4" stroke="#82b366" stroke-width="1"/>
 <text x="2835.0" y="883" text-anchor="middle" font-size="10" font-style="italic" fill="#000000">&lt;&lt;Control&gt;&gt;</text>
 <text x="2835.0" y="899" text-anchor="middle" font-size="12" font-weight="bold" fill="#000000">RestockService</text>
 <line x1="2660" y1="908" x2="3010" y2="908" stroke="#82b366" stroke-width="1"/>
@@ -852,11 +858,14 @@
 <text x="2666" y="954" font-size="12" fill="#000000">- select: SupplierSelector  (by_lead_time | by_trust_group)</text>
 <line x1="2660" y1="963" x2="3010" y2="963" stroke="#82b366" stroke-width="1"/>
 <text x="2666" y="979" font-size="12" fill="#000000">+ low_stock(): list[Sku]</text>
-<text x="2666" y="994" font-size="12" fill="#000000">+ suggest_po(sku_code): PurchaseOrder</text>
-<text x="2666" y="1009" font-size="12" fill="#000000">+ create_po(supplier_id, lines, user): PurchaseOrder</text>
-<text x="2666" y="1024" font-size="12" fill="#000000">+ approve_po(po_id, manager): None</text>
-<text x="2666" y="1039" font-size="12" fill="#000000">+ send_po(po_id): None</text>
-<text x="2666" y="1054" font-size="12" fill="#000000">+ on_low_stock(sku_code): None</text>
+<text x="2666" y="994" font-size="12" fill="#000000">+ supplier_options(sku_code): list[SupplierSku]</text>
+<text x="2666" y="1009" font-size="12" fill="#000000">+ recommend(options): SupplierSku</text>
+<text x="2666" y="1024" font-size="12" fill="#000000">+ suggest_po(sku_code): PurchaseOrder</text>
+<text x="2666" y="1039" font-size="12" fill="#000000">+ create_po(supplier_id, lines, user): PurchaseOrder</text>
+<text x="2666" y="1054" font-size="12" fill="#000000">+ approve_po(po_id, manager): None</text>
+<text x="2666" y="1069" font-size="12" fill="#000000">+ send_po(po_id): None</text>
+<text x="2666" y="1084" font-size="12" fill="#000000">+ cancel_po(po_id): None</text>
+<text x="2666" y="1099" font-size="12" fill="#000000">+ on_low_stock(sku_code): None</text>
 </g>
 <g><rect x="1862" y="868" width="266" height="196" fill="#d5e8d4" stroke="#82b366" stroke-width="1"/>
 <text x="1995.0" y="883" text-anchor="middle" font-size="10" font-style="italic" fill="#000000">&lt;&lt;Control&gt;&gt;</text>

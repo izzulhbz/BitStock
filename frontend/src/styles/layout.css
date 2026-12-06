@@ -400,3 +400,24 @@ main { display: block; min-height: 60vh; }
   .header-actions .icon-btn { width: 36px; }
   .header-actions .account-link { display: none; }
 }
+
+/* staff sections in the dark bar; the current one is underlined in the accent */
+.staff-nav { display: flex; align-self: stretch; gap: var(--s3); margin-left: var(--s2); }
+.staff-nav a {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #bdbdb8;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+.staff-nav a:hover { color: var(--bg); }
+.staff-nav a.active { color: var(--bg); border-bottom-color: var(--accent); }
+@media (max-width: 899px) {
+  .staff-bar .staff-who { display: none; }
+}
+@media (max-width: 599px) {
+  .staff-bar .wrap { gap: var(--s2); }
+  .staff-nav { gap: var(--s2); margin-left: 0; }
+}

@@ -8,7 +8,6 @@ import type {
   Customer,
   DeliveryMethod,
   InventoryMe,
-  LowStockRow,
   OrderDetail,
   OrderStatus,
   OrderSummary,
@@ -87,7 +86,6 @@ export interface ReceiveLine {
 
 /** Restocking: low stock, choosing a supplier, and the purchase order from draft to received. */
 export const restock = {
-  lowStock: (signal?: Signal) => request<LowStockRow[]>("GET", "/purchase-orders/low-stock/", undefined, signal),
   suppliersFor: (code: string, signal?: Signal) =>
     request<SupplierOption[]>("GET", `/skus/${encodeURIComponent(code)}/suppliers/`, undefined, signal),
   orders: (status?: POStatus, signal?: Signal) =>

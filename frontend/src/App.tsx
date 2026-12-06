@@ -8,7 +8,10 @@ import { Help, NotFoundPage, Returns } from "./pages/Info";
 import { CategoryPage, SearchPage } from "./pages/Listing";
 import { Confirmation, MyOrders, OrderDetailPage, TrackOrder } from "./pages/Orders";
 import ProductDetail from "./pages/ProductDetail";
+import StaffLayout, { StaffHome } from "./components/StaffLayout";
+import Restock from "./pages/staff/Restock";
 import StaffInventory from "./pages/staff/StaffInventory";
+import StaffOrders, { StaffOrderDetail } from "./pages/staff/StaffOrders";
 import { AuthProvider } from "./state/auth";
 import { CartProvider } from "./state/cart";
 import { CatalogueProvider } from "./state/catalogue";
@@ -49,7 +52,17 @@ const router = createBrowserRouter([
           { path: "*", element: <NotFoundPage /> },
         ],
       },
-      { path: "staff/inventory", element: <StaffInventory /> },
+      {
+        path: "staff",
+        element: <StaffLayout />,
+        children: [
+          { index: true, element: <StaffHome /> },
+          { path: "inventory", element: <StaffInventory /> },
+          { path: "restock", element: <Restock /> },
+          { path: "orders", element: <StaffOrders /> },
+          { path: "orders/:orderNo", element: <StaffOrderDetail /> },
+        ],
+      },
     ],
   },
 ]);

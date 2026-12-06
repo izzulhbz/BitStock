@@ -279,16 +279,6 @@ export interface SupplierOption {
   recommended: boolean;
 }
 
-/** Inventory: GET /api/purchase-orders/low-stock/ */
-export interface LowStockRow {
-  sku_code: string;
-  product: string;
-  available: number;
-  reorder_point: number;
-  reorder_qty: number;
-  on_order: number;
-}
-
 export type POStatus = "DRAFT" | "SENT" | "PARTIALLY_RECEIVED" | "RECEIVED" | "CANCELLED";
 
 export interface PurchaseOrderLine {

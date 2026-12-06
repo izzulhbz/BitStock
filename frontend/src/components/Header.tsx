@@ -71,7 +71,7 @@ export function Header() {
     setOpenMenu(slug);
   };
 
-  const accountHref = session.kind === "customer" ? "/account/orders" : session.kind === "staff" && session.inventory ? "/staff/inventory" : "/sign-in";
+  const accountHref = session.kind === "customer" ? "/account/orders" : session.kind === "staff" ? "/staff" : "/sign-in";
   const accountLabel = session.kind === "guest" ? "Sign in" : "Your account";
 
   return (

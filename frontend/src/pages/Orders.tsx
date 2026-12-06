@@ -309,7 +309,7 @@ const ORDER_EVENT: Record<string, string> = {
   CANCELLED: "Cancelled",
 };
 
-function historyText(subject: string, to: string): string {
+export function historyText(subject: string, to: string): string {
   if (subject === "order") return ORDER_EVENT[to] ?? to;
   const label = LINE_STATUS_LABEL[to] ?? to.replace(/_/g, " ").toLowerCase();
   return `${subject.charAt(0).toUpperCase()}${subject.slice(1)}: ${label}`;
@@ -322,7 +322,7 @@ const TRACK_STEPS = [
   { label: "Delivered", done: ["DELIVERED"] },
 ];
 
-function StatusTrack({ status }: { status: Order["status"] }) {
+export function StatusTrack({ status }: { status: Order["status"] }) {
   if (status === "CANCELLED") return null;
   return (
     <ol className="status-track" aria-label="Order progress">
@@ -339,7 +339,7 @@ function StatusTrack({ status }: { status: Order["status"] }) {
   );
 }
 
-function OrderLines({ order, withStatus }: { order: Order; withStatus?: boolean }) {
+export function OrderLines({ order, withStatus }: { order: Order; withStatus?: boolean }) {
   return (
     <div className="table-wrap">
       <table className="table">
@@ -376,7 +376,7 @@ function OrderLines({ order, withStatus }: { order: Order; withStatus?: boolean 
   );
 }
 
-function OrderTotals({ order }: { order: Order }) {
+export function OrderTotals({ order }: { order: Order }) {
   return (
     <dl className="totals">
       <div><dt>Subtotal</dt><dd className="mono">{money(order.subtotal)}</dd></div>

@@ -406,6 +406,45 @@ legend { padding: 0; font-family: var(--font-head); font-weight: 700; font-size:
 .adjust { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .adjust .input { width: 80px; min-height: 36px; padding: 0 8px; }
 .adjust .select { width: auto; min-height: 36px; font-size: 13px; padding-left: 8px; }
+.muted-link { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
+.muted-link:hover { color: var(--text); }
+
+/* staff: restock */
+.restock-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); align-items: start; }
+@media (min-width: 1024px) { .restock-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+.restock-panel { display: grid; gap: var(--s2); }
+.low-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--text); }
+.low-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-left: 3px solid var(--stock-low);
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.low-item:hover { background: var(--surface); }
+.low-item.is-current { background: #fbf6ec; }
+.low-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.supplier-table tr { cursor: pointer; }
+.supplier-table tr.is-picked { background: var(--surface); }
+.supplier-table tr.is-picked td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.supplier-table input[type="radio"] { width: 16px; height: 16px; accent-color: var(--text); margin: 0; }
+.restock-qty { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: flex-end; }
+.restock-qty .field { width: 140px; }
+.restock-sum { display: flex; gap: var(--s3); margin: 0 0 10px; }
+.restock-sum dt { color: var(--text-2); }
+.restock-sum dd { margin: 2px 0 0; font-weight: 600; }
+.po-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); }
+.po-head .select { min-height: 36px; font-size: 14px; }
+.po-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.receive .loc { width: 120px; }
+.receive .serials { width: 180px; min-height: 36px; padding: 6px 8px; resize: vertical; font-size: 13px; }
 
 /* long single words (ELECTROMECHANICAL) on small phones */
 @media (max-width: 599px) {
