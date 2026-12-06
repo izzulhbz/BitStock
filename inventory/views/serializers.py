@@ -132,7 +132,7 @@ def supplier(s: Supplier, with_skus: bool = False) -> dict:
         "is_active": s.is_active,
     }
     if with_skus:
-        data["skus"] = [supplier_sku(link) for link in s.sku_links.select_related("sku")]
+        data["skus"] = [supplier_sku(link) for link in s.sku_links.select_related("sku__product").order_by("sku__code")]
     return data
 
 
@@ -140,6 +140,7 @@ def supplier_sku(link: SupplierSku) -> dict:
     return {
         "supplier_id": link.supplier_id,
         "sku_code": link.sku.code,
+        "product": link.sku.product.name,
         "unit_cost": link.unit_cost,
         "is_preferred": link.is_preferred,
     }

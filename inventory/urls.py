@@ -65,9 +65,11 @@ urlpatterns = [
     path("cycle-counts/<int:count_id>/approve/", route(POST=adjustments.approve_count)),
     # F5 suppliers
     path("suppliers/", route(GET=suppliers.list, POST=suppliers.create)),
-    path("suppliers/<int:supplier_id>/", route(GET=suppliers.detail, PATCH=suppliers.edit)),
+    path("suppliers/<int:supplier_id>/", route(GET=suppliers.detail, PATCH=suppliers.edit, DELETE=suppliers.delete)),
     path("suppliers/<int:supplier_id>/deactivate/", route(POST=suppliers.deactivate)),
+    path("suppliers/<int:supplier_id>/reactivate/", route(POST=suppliers.reactivate)),
     path("suppliers/<int:supplier_id>/skus/", route(POST=suppliers.link_sku)),
+    path("suppliers/<int:supplier_id>/skus/<str:code>/", route(DELETE=suppliers.unlink_sku)),
     path("suppliers/<int:supplier_id>/skus/<str:code>/preferred/", route(POST=suppliers.set_preferred)),
     # F6 restock and purchase orders
     path("purchase-orders/", route(GET=purchase_orders.list, POST=purchase_orders.create)),

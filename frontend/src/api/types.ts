@@ -304,3 +304,24 @@ export interface PurchaseOrder {
   received_at: string | null;
   lines: PurchaseOrderLine[];
 }
+
+/** Inventory: one SKU a supplier sells, at its cost to us */
+export interface SupplierLink {
+  supplier_id: number;
+  sku_code: string;
+  product: string;
+  unit_cost: Money;
+  is_preferred: boolean;
+}
+
+/** Inventory: GET /api/suppliers/<id>/ */
+export interface SupplierDetail extends Supplier {
+  skus: SupplierLink[];
+}
+
+export interface SupplierFields {
+  name: string;
+  contact_email: string;
+  lead_time_days: number;
+  trust_group: TrustGroup;
+}

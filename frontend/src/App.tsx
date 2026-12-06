@@ -12,6 +12,7 @@ import StaffLayout, { StaffHome } from "./components/StaffLayout";
 import Restock from "./pages/staff/Restock";
 import StaffInventory from "./pages/staff/StaffInventory";
 import StaffOrders, { StaffOrderDetail } from "./pages/staff/StaffOrders";
+import Suppliers from "./pages/staff/Suppliers";
 import { AuthProvider } from "./state/auth";
 import { CartProvider } from "./state/cart";
 import { CatalogueProvider } from "./state/catalogue";
@@ -59,6 +60,7 @@ const router = createBrowserRouter([
           { index: true, element: <StaffHome /> },
           { path: "inventory", element: <StaffInventory /> },
           { path: "restock", element: <Restock /> },
+          { path: "suppliers", element: <Suppliers /> },
           { path: "orders", element: <StaffOrders /> },
           { path: "orders/:orderNo", element: <StaffOrderDetail /> },
         ],

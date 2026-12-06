@@ -18,6 +18,10 @@ import type {
   SkuStock,
   StaffSku,
   StockUnit,
+  Supplier,
+  SupplierDetail,
+  SupplierFields,
+  SupplierLink,
   SupplierOption,
 } from "./types";
 
@@ -96,4 +100,21 @@ export const restock = {
   send: (id: number) => request<PurchaseOrder>("POST", `/purchase-orders/${id}/send/`, {}),
   cancel: (id: number) => request<PurchaseOrder>("POST", `/purchase-orders/${id}/cancel/`, {}),
   receive: (id: number, body: ReceiveLine) => request<StockUnit[]>("POST", `/purchase-orders/${id}/receive/`, body),
+};
+
+/** Suppliers and which SKUs each sells. Changes need the Inventory Manager role. */
+export const suppliers = {
+  list: (signal?: Signal) => request<Supplier[]>("GET", "/suppliers/", undefined, signal),
+  get: (id: number, signal?: Signal) => request<SupplierDetail>("GET", `/suppliers/${id}/`, undefined, signal),
+  create: (body: SupplierFields) => request<Supplier>("POST", "/suppliers/", body),
+  edit: (id: number, body: Partial<SupplierFields>) => request<Supplier>("PATCH", `/suppliers/${id}/`, body),
+  deactivate: (id: number) => request<Supplier>("POST", `/suppliers/${id}/deactivate/`, {}),
+  reactivate: (id: number) => request<Supplier>("POST", `/suppliers/${id}/reactivate/`, {}),
+  remove: (id: number) => request<{ deleted: number }>("DELETE", `/suppliers/${id}/`),
+  /** Add a SKU to the supplier, or change its cost if it is already there. */
+  link: (id: number, sku_code: string, unit_cost: string) =>
+    request<SupplierLink>("POST", `/suppliers/${id}/skus/`, { sku_code, unit_cost }),
+  unlink: (id: number, code: string) => request<unknown>("DELETE", `/suppliers/${id}/skus/${encodeURIComponent(code)}/`),
+  setPreferred: (id: number, code: string) =>
+    request<SupplierLink>("POST", `/suppliers/${id}/skus/${encodeURIComponent(code)}/preferred/`, {}),
 };

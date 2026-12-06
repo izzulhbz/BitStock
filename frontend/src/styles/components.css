@@ -395,7 +395,7 @@
 .state-block h2 { font-size: 28px; }
 
 /* tabs */
-.tabs { display: flex; gap: var(--s4); border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tabs { display: flex; gap: var(--s4); border-bottom: 1px solid var(--border); overflow-x: auto; overflow-y: hidden; }
 
 .tab {
   border: 0;

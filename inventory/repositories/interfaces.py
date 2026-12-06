@@ -123,10 +123,17 @@ class SupplierRepository(ABC):
         """Unset the preferred flag on every supplier link for this SKU."""
 
     @abstractmethod
-    def name_taken(self, name: str) -> bool: ...
+    def name_taken(self, name: str, exclude_id: int | None = None) -> bool: ...
+
+    @abstractmethod
+    def order_count(self, supplier_id: int) -> int:
+        """Purchase orders ever raised to this supplier."""
 
     @abstractmethod
     def save(self, obj: models.Model) -> None: ...
+
+    @abstractmethod
+    def delete(self, obj: models.Model) -> None: ...
 
 
 class PurchaseOrderRepository(ABC):

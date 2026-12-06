@@ -1,7 +1,7 @@
 // Restocking (Inventory roles): pick a SKU, choose which supplier to buy from, raise a purchase
 // order, then follow it through approval, sending and receiving into a location.
 import { Fragment, useEffect, useMemo, useState, type FormEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { inventory, restock } from "../../api/endpoints";
 import type { POStatus, PurchaseOrder, PurchaseOrderLine, StaffSku, SupplierOption, TrustGroup } from "../../api/types";
 import { EmptyState, ErrorState, Notice, Skeleton, TableSkeleton, errorText } from "../../components/Feedback";
@@ -184,7 +184,11 @@ function OrderForm({ sku, onOrder, onCreated }: {
   if (options.error) return <ErrorState error={options.error} onRetry={options.reload} title="Suppliers did not load" />;
   if (!options.data) return <Skeleton style={{ height: 180 }} />;
   if (options.data.length === 0) {
-    return <Notice tone="warn" title="No supplier for this SKU">No active supplier sells {sku.code}. Link one to it before restocking.</Notice>;
+    return (
+      <Notice tone="warn" title="No supplier for this SKU">
+        No active supplier sells {sku.code}. <Link to={`/staff/suppliers?sku=${encodeURIComponent(sku.code)}`} className="text-link">Add one under Suppliers</Link> before restocking.
+      </Notice>
+    );
   }
 
   return (
@@ -363,6 +367,7 @@ function PurchaseOrders({ state, onChanged }: { state: ApiState<PurchaseOrder[]>
                       <td>
                         <span className={`dot-line status-${status.tone} small`}>{status.label}</span>
                         {po.needs_approval && po.status === "DRAFT" ? <span className="small stock-low" style={{ display: "block" }}>Needs approval</span> : null}
+                        {po.approved_by && po.status === "DRAFT" ? <span className="small muted" style={{ display: "block" }}>Approved by {po.approved_by}</span> : null}
                       </td>
                       <td className="small">{date(po.created_at)}<span className="muted" style={{ display: "block" }}>{po.created_by}</span></td>
                       <td className="small">{po.sent_at && po.status !== "RECEIVED" && po.status !== "CANCELLED" ? date(addDaysTo(po.sent_at, po.supplier.lead_time_days)) : "—"}</td>

@@ -245,12 +245,18 @@ class DjangoSupplierRepository(SupplierRepository):
     def clear_preferred(self, sku_code: str) -> None:
         SupplierSku.objects.filter(sku__code=sku_code, is_preferred=True).update(is_preferred=False)
 
-    def name_taken(self, name: str) -> bool:
-        return Supplier.objects.filter(name__iexact=name.strip()).exists()
+    def name_taken(self, name: str, exclude_id: int | None = None) -> bool:
+        return Supplier.objects.filter(name__iexact=name.strip()).exclude(pk=exclude_id).exists()
+
+    def order_count(self, supplier_id: int) -> int:
+        return PurchaseOrder.objects.filter(supplier_id=supplier_id).count()
 
     def save(self, obj: models.Model) -> None:
         obj.full_clean(validate_unique=False, validate_constraints=False)
         obj.save()
+
+    def delete(self, obj: models.Model) -> None:
+        obj.delete()
 
 
 class DjangoPurchaseOrderRepository(PurchaseOrderRepository):

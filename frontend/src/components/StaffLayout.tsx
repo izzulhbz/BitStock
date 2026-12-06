@@ -1,9 +1,10 @@
 // The staff frame: dark bar with the sections a role can open, and the sign-in gate.
-// Inventory roles (Inventory Manager, Warehouse Staff) see Stock, Restock and Orders;
+// Inventory roles (Inventory Manager, Warehouse Staff) see Stock, Restock, Suppliers and Orders;
 // Orders-only roles (sales, service, operations) see Orders.
 import type { ReactNode } from "react";
 import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../state/auth";
+import { Skeleton, TableSkeleton } from "./Feedback";
 import { Logo } from "./Header";
 
 export const INVENTORY_MANAGER = "Inventory Manager";
@@ -11,7 +12,17 @@ export const INVENTORY_MANAGER = "Inventory Manager";
 export default function StaffLayout() {
   const { session, ready, signOut } = useAuth();
   const location = useLocation();
-  if (!ready) return null;
+  if (!ready) {
+    return (
+      <>
+        <header className="staff-bar"><div className="wrap"><Logo /></div></header>
+        <main id="main" className="wrap staff" aria-busy="true">
+          <Skeleton style={{ height: 56, width: "30%", margin: "40px 0 32px" }} />
+          <TableSkeleton rows={6} cols={6} />
+        </main>
+      </>
+    );
+  }
   if (session.kind === "guest") return <Navigate to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
   if (session.kind !== "staff") {
     return (
@@ -39,6 +50,7 @@ export default function StaffLayout() {
               <>
                 <NavLink to="/staff/inventory">Stock</NavLink>
                 <NavLink to="/staff/restock">Restock</NavLink>
+                <NavLink to="/staff/suppliers">Suppliers</NavLink>
               </>
             ) : null}
             <NavLink to="/staff/orders">Orders</NavLink>

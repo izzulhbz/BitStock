@@ -40,6 +40,13 @@ class SupplierService:
             raise DomainError(f"Cannot change {sorted(unknown)} on a supplier.", allowed=sorted(SUPPLIER_FIELDS))
         if "trust_group" in changes:
             self._check_trust_group(changes["trust_group"])
+        if "name" in changes:
+            name = str(changes["name"] or "").strip()
+            if not name:
+                raise DomainError("'name' is required.", field="name")
+            if self._suppliers.name_taken(name, exclude_id=supplier.pk):
+                raise Conflict(f"A supplier named '{name}' already exists.", field="name")
+            changes = {**changes, "name": name}
         for name, value in changes.items():
             setattr(supplier, name, value)
         self._suppliers.save(supplier)
@@ -50,6 +57,24 @@ class SupplierService:
         supplier.deactivate()
         self._suppliers.save(supplier)
 
+    def reactivate(self, supplier_id: int) -> Supplier:
+        supplier = self._suppliers.get(supplier_id)
+        supplier.is_active = True
+        self._suppliers.save(supplier)
+        return supplier
+
+    def delete(self, supplier_id: int) -> None:
+        """Remove a supplier nobody has ordered from. One with purchase orders is kept for the record."""
+        supplier = self._suppliers.get(supplier_id)
+        orders = self._suppliers.order_count(supplier.pk)
+        if orders:
+            raise Conflict(
+                f"{supplier.name} has {orders} purchase order{'s' if orders != 1 else ''} on record, "
+                "so it cannot be deleted. Deactivate it instead.",
+                purchase_orders=orders,
+            )
+        self._suppliers.delete(supplier)  # its SKU links go with it
+
     def link_sku(self, supplier_id: int, sku_code: str, unit_cost) -> SupplierSku:
         supplier = self._suppliers.get(supplier_id)
         sku = self._suppliers.get_sku(sku_code)
@@ -57,10 +82,19 @@ class SupplierService:
             cost = Decimal(str(unit_cost))
         except (InvalidOperation, TypeError):
             raise DomainError("unit_cost must be a number.", field="unit_cost") from None
+        if not cost.is_finite() or cost < 0:
+            raise DomainError("unit_cost must be 0 or more.", field="unit_cost")
         link = self._suppliers.get_link(supplier.pk, sku.code) or SupplierSku(supplier=supplier, sku=sku)
         link.unit_cost = cost
         self._suppliers.save(link)
         return link
+
+    def unlink_sku(self, supplier_id: int, sku_code: str) -> None:
+        """Stop buying this SKU from the supplier. Purchase orders already raised are not changed."""
+        link = self._suppliers.get_link(supplier_id, sku_code)
+        if link is None:
+            raise NotFound(f"Supplier {supplier_id} does not supply {sku_code}.")
+        self._suppliers.delete(link)
 
     def set_preferred(self, supplier_id: int, sku_code: str) -> SupplierSku:
         with transaction.atomic():

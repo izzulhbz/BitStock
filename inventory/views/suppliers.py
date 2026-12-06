@@ -38,11 +38,27 @@ class SupplierViews:
         return ok(s.supplier(self.suppliers.get(supplier_id)))
 
     @api(MANAGER)
+    def reactivate(self, request, supplier_id: int):
+        return ok(s.supplier(self.suppliers.reactivate(supplier_id)))
+
+    @api(MANAGER)
+    def delete(self, request, supplier_id: int):
+        """DELETE /api/suppliers/<id>/ — only a supplier with no purchase orders."""
+        self.suppliers.delete(supplier_id)
+        return ok({"deleted": supplier_id})
+
+    @api(MANAGER)
     def link_sku(self, request, supplier_id: int):
         """POST /api/suppliers/<id>/skus/ — {sku_code, unit_cost} (FR-SM-03)."""
         data = body(request)
         link = self.suppliers.link_sku(supplier_id, get_str(data, "sku_code"), get_number(data, "unit_cost"))
         return ok(s.supplier_sku(link), status=201)
+
+    @api(MANAGER)
+    def unlink_sku(self, request, supplier_id: int, code: str):
+        """DELETE /api/suppliers/<id>/skus/<code>/ — stop buying the SKU from this supplier."""
+        self.suppliers.unlink_sku(supplier_id, code)
+        return ok({"supplier_id": supplier_id, "sku_code": code, "deleted": True})
 
     @api(MANAGER)
     def set_preferred(self, request, supplier_id: int, code: str):

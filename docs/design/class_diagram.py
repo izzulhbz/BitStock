@@ -94,7 +94,9 @@ C('ReceivingViews', 'Controller', ['- receiving: ReceivingService'],
 C('AdjustmentViews', 'Controller', ['- adjustments: AdjustmentService'],
   ['+ adjust(request, unit_ref)', '+ start_count(request)', '+ record_count(request, count_id)', '+ approve_count(request, count_id)'])
 C('SupplierViews', 'Controller', ['- suppliers: SupplierService'],
-  ['+ list(request)', '+ create(request)', '+ edit(request, supplier_id)', '+ link_sku(request, supplier_id)'])
+  ['+ list(request)', '+ detail(request, supplier_id)', '+ create(request)', '+ edit(request, supplier_id)',
+   '+ deactivate(request, supplier_id)', '+ reactivate(request, supplier_id)', '+ delete(request, supplier_id)',
+   '+ link_sku(request, supplier_id)', '+ unlink_sku(request, supplier_id, code)', '+ set_preferred(request, supplier_id, code)'])
 C('PurchaseOrderViews', 'Controller', ['- restock: RestockService'],
   ['+ list(request)', '+ low_stock(request)', '+ supplier_options(request, code)', '+ create(request)',
    '+ approve(request, po_id)', '+ send(request, po_id)', '+ cancel(request, po_id)'])
@@ -129,7 +131,8 @@ C('AdjustmentService', 'Control', ['- stock: StockRepository', '- log: MovementL
    '+ record(count_id, sku_code, counted_qty) None', '+ approve_count(count_id, manager) None'])
 C('SupplierService', 'Control', ['- suppliers: SupplierRepository'],
   ['+ create(name, contact_email, lead_time_days, trust_group) Supplier', '+ update(supplier_id, changes) None',
-   '+ deactivate(supplier_id) None', '+ link_sku(supplier_id, sku_code, unit_cost) None', '+ set_preferred(supplier_id, sku_code) None'])
+   '+ deactivate(supplier_id) None', '+ reactivate(supplier_id) Supplier', '+ delete(supplier_id) None',
+   '+ link_sku(supplier_id, sku_code, unit_cost) None', '+ unlink_sku(supplier_id, sku_code) None', '+ set_preferred(supplier_id, sku_code) None'])
 C('RestockService', 'Control', ['- orders: PurchaseOrderRepository', '- suppliers: SupplierRepository', '- select: SupplierSelector  (by_lead_time | by_trust_group)'],
   ['+ low_stock() list[Sku]', '+ supplier_options(sku_code) list[SupplierSku]', '+ recommend(options) SupplierSku',
    '+ suggest_po(sku_code) PurchaseOrder', '+ create_po(supplier_id, lines, user) PurchaseOrder',
@@ -148,7 +151,8 @@ C('ProductRepository', 'Interface', [], ['+ get_sku(code) Sku', '+ search(query:
                                          '+ types() list[ProductType]', '+ get_brand(name) Brand', '+ brands() list[Brand]', '+ save(obj) None'])
 C('StockRepository', 'Interface', [], ['+ units_for_update(sku_code) list[StockUnit]', '+ get_reservation(order_line_ref) Reservation',
                                        '+ get_count(count_id) CycleCount', '+ save(obj) None'])
-C('SupplierRepository', 'Interface', [], ['+ get(supplier_id) Supplier', '+ options_for(sku_code) list[SupplierSku]', '+ save(supplier) None'])
+C('SupplierRepository', 'Interface', [], ['+ get(supplier_id) Supplier', '+ options_for(sku_code) list[SupplierSku]', '+ order_count(supplier_id) int',
+                                          '+ save(obj) None', '+ delete(obj) None'])
 C('PurchaseOrderRepository', 'Interface', [], ['+ get(po_id) PurchaseOrder', '+ open_lines(sku_code) list[PurchaseOrderLine]',
                                                '+ received_since(since: date) list[PurchaseOrder]', '+ save(po) None'])
 C('MovementLog', 'Interface', [], ['+ append(movement) None', '+ history(sku_code) list[StockMovement]'])

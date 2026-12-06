@@ -120,3 +120,40 @@ class ApiTests(TestCase):
         self.assertEqual(self.post(f"/api/purchase-orders/{po['id']}/send/", {}, self.s).status_code, 409)
 
         self.assertEqual(self.client.get("/api/skus/NOPE/suppliers/", **self.s).status_code, 404)
+
+    def test_managing_suppliers(self):
+        sku = f.batch_sku("FAN-120")
+        r = self.post("/api/suppliers/", {"name": "CoolAir", "contact_email": "sales@coolair.example",
+                                          "lead_time_days": 5, "trust_group": "LONG_CREDIT"}, self.m)
+        self.assertEqual(r.status_code, 201, r.content)
+        sid = r.json()["id"]
+        # warehouse staff may look but not change suppliers
+        self.assertEqual(self.post("/api/suppliers/", {"name": "X", "contact_email": "x@example.com",
+                                                       "lead_time_days": 1, "trust_group": "LONG_CREDIT"}, self.s).status_code, 403)
+
+        # add the product to the supplier, change its cost, then remove it
+        self.assertEqual(self.post(f"/api/suppliers/{sid}/skus/", {"sku_code": sku.code, "unit_cost": "2.50"}, self.m).status_code, 201)
+        self.assertEqual(self.post(f"/api/suppliers/{sid}/skus/", {"sku_code": sku.code, "unit_cost": "-1"}, self.m).status_code, 400)
+        detail = self.client.get(f"/api/suppliers/{sid}/", **self.s).json()
+        self.assertEqual([(x["sku_code"], x["product"]) for x in detail["skus"]], [(sku.code, sku.product.name)])
+        self.assertEqual(self.client.delete(f"/api/suppliers/{sid}/skus/{sku.code}/", **self.s).status_code, 403)
+        self.assertEqual(self.client.delete(f"/api/suppliers/{sid}/skus/{sku.code}/", **self.m).status_code, 200)
+        self.assertEqual(self.client.get(f"/api/suppliers/{sid}/", **self.m).json()["skus"], [])
+        self.assertEqual(self.client.delete(f"/api/suppliers/{sid}/skus/{sku.code}/", **self.m).status_code, 404)
+
+        # renaming onto another supplier's name is refused
+        other = f.supplier("QuickChip")
+        r = self.client.patch(f"/api/suppliers/{sid}/", {"name": "quickchip"}, content_type="application/json", **self.m)
+        self.assertEqual((r.status_code, r.json()["field"]), (409, "name"))
+
+        # deactivate and reactivate
+        self.assertFalse(self.post(f"/api/suppliers/{sid}/deactivate/", {}, self.m).json()["is_active"])
+        self.assertTrue(self.post(f"/api/suppliers/{sid}/reactivate/", {}, self.m).json()["is_active"])
+
+        # a supplier with purchase orders is kept; one without can be deleted
+        f.sent_po(other, sku.code, 5, self.manager)
+        r = self.client.delete(f"/api/suppliers/{other.pk}/", **self.m)
+        self.assertEqual(r.status_code, 409)
+        self.assertIn("Deactivate it instead", r.json()["error"])
+        self.assertEqual(self.client.delete(f"/api/suppliers/{sid}/", **self.m).status_code, 200)
+        self.assertEqual(self.client.get(f"/api/suppliers/{sid}/", **self.m).status_code, 404)
