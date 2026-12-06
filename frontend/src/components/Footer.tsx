@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useNavTabs } from "./Header";
-import { InstagramIcon, LinkedinIcon, YoutubeIcon } from "./Icons";
+// import { InstagramIcon, LinkedinIcon, YoutubeIcon } from "./Icons";
 
 export function Footer() {
   const tabs = useNavTabs();
@@ -50,7 +50,7 @@ export function Footer() {
             <nav aria-labelledby="f-company">
               <h2 id="f-company">Company</h2>
               <ul>
-                <li><Link to="/help#about">About Bitstock</Link></li>
+                <li><Link to="/help#about">About BitStock</Link></li>
                 <li><Link to="/help#warehouse">Our warehouse</Link></li>
                 <li><Link to="/staff/inventory">Staff sign-in</Link></li>
               </ul>
@@ -64,14 +64,14 @@ export function Footer() {
               </ul>
             </nav>
             <div className="footer-contact">
-              <h2 style={{ fontSize: 16, marginBottom: 16 }}>Bitstock</h2>
+              <h2 style={{ fontSize: 16, marginBottom: 16, textTransform: "none" }}>BitStock</h2>
               <p className="small muted">Warehouse and trade counter, Singapore.</p>
               <p className="small muted">Orders paid by 2pm ship the same working day.</p>
-              <div className="socials" style={{ marginTop: 16 }}>
-                <a className="icon-btn" href="#" aria-label="Bitstock on Instagram"><InstagramIcon size={20} /></a>
-                <a className="icon-btn" href="#" aria-label="Bitstock on YouTube"><YoutubeIcon size={20} /></a>
-                <a className="icon-btn" href="#" aria-label="Bitstock on LinkedIn"><LinkedinIcon size={20} /></a>
-              </div>
+              {/* <div className="socials" style={{ marginTop: 16 }}>
+                <a className="icon-btn" href="#" aria-label="BitStock on Instagram"><InstagramIcon size={20} /></a>
+                <a className="icon-btn" href="#" aria-label="BitStock on YouTube"><YoutubeIcon size={20} /></a>
+                <a className="icon-btn" href="#" aria-label="BitStock on LinkedIn"><LinkedinIcon size={20} /></a>
+              </div> */}
             </div>
           </div>
           <div className="footer-base">
@@ -86,7 +86,7 @@ export function Footer() {
               <Link to="/help#privacy">Privacy</Link>
               <Link to="/help#cookies">Cookies</Link>
             </nav>
-            <p>© {new Date().getFullYear()} Bitstock</p>
+            <p>© {new Date().getFullYear()} BitStock</p>
           </div>
         </div>
       </div>

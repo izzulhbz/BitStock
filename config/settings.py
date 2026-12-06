@@ -1,4 +1,4 @@
-"""Django settings for the Bitstock warehouse backend.
+"""Django settings for the BitStock warehouse backend.
 
 Values come from environment variables, loaded from a local `.env` file
 (see `.env.example`).
@@ -67,13 +67,13 @@ else:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
-            "NAME": os.getenv("DB_NAME", "bright_current"),
-            "USER": os.getenv("DB_USER", "bc_app"),
+            "NAME": os.getenv("DB_NAME", "bitstock"),
+            "USER": os.getenv("DB_USER", "bitstock_app"),
             "PASSWORD": os.getenv("DB_PASSWORD", ""),
             "HOST": os.getenv("DB_HOST", "127.0.0.1"),
             "PORT": os.getenv("DB_PORT", "3307"),
             "OPTIONS": {"charset": "utf8mb4", "init_command": "SET sql_mode='STRICT_TRANS_TABLES'"},
-            "TEST": {"NAME": "test_bright_current", "CHARSET": "utf8mb4"},
+            "TEST": {"NAME": "test_bitstock", "CHARSET": "utf8mb4"},
         }
     }
 

@@ -12,14 +12,17 @@ import { SearchPanel } from "./Search";
 
 export function Logo() {
   return (
-    <Link to="/" className="logo" aria-label="Bitstock home">
+    <Link to="/" className="logo" aria-label="BitStock home">
       <span className="logo-mark" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 16 16">
-          <rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="#FF4F00" />
-          <path d="M6 0.5v3M10 0.5v3M6 12.5v3M10 12.5v3M0.5 6h3M0.5 10h3M12.5 6h3M12.5 10h3" stroke="#FF4F00" strokeWidth="1.5" />
+        {/* four bits: three in the text colour, one in the brand orange */}
+        <svg width="100%" height="100%" viewBox="0 0 24 24">
+          <rect x="0" y="0" width="11" height="11" fill="currentColor" />
+          <rect x="13" y="0" width="11" height="11" fill="#FF4F00" />
+          <rect x="0" y="13" width="11" height="11" fill="currentColor" />
+          <rect x="13" y="13" width="11" height="11" fill="currentColor" />
         </svg>
       </span>
-      Bitstock
+      BitStock
     </Link>
   );
 }

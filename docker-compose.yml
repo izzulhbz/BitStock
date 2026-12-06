@@ -1,7 +1,11 @@
+# Fixed project name, so the container and its data volume (bitstock_mysql-data) stay the same
+# whatever the folder is called.
+name: bitstock
+
 services:
   mysql:
     image: mysql:8.0
-    container_name: bright-current-mysql
+    container_name: bitstock-mysql
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}

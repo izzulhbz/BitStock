@@ -1,4 +1,4 @@
-"""Bitstock system class diagram: Inventory (Module 2), the shared contracts and Orders (Module 1) in one picture.
+"""BitStock system class diagram: Inventory (Module 2), the shared contracts and Orders (Module 1) in one picture.
 
 Layout on a grid + automatic orthogonal routing -> SVG and draw.io. Styling follows the team's draw.io
 reference: draw.io's default palette per ECB stereotype, <<Stereotype>> headers, "name(args): Type" members.

@@ -59,7 +59,7 @@ export default function Home() {
 
   return (
     <>
-      <h1 className="visually-hidden">Bitstock: computer parts and peripherals</h1>
+      <h1 className="visually-hidden">BitStock: computer parts and peripherals</h1>
       <HeroCarousel slides={slides} label="Featured ranges" />
 
       <ProductRow title="Ready to ship" href={`/c/${ALL_PRODUCTS.slug}`} items={ready} loading={loading} error={error} onRetry={reload} />

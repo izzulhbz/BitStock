@@ -26,7 +26,7 @@ class NotificationService(OrderEventListener):
     def on_order_event(self, event: OrderEvent) -> None:
         customer = self._customers.get(event.customer_id)
         subject = f"Order {event.order_no}: {OrderEventType(event.type).label}"
-        body = f"Hello {customer.name},\n\n{event.detail}\n\nBitstock"
+        body = f"Hello {customer.name},\n\n{event.detail}\n\nBitStock"
         if event.type in RECEIPT_EVENTS:
             # FR-NT-04: receipts always go by email, whatever the preferences.
             self._deliver(customer, event, Channel.EMAIL, subject, body)
@@ -48,7 +48,7 @@ class NotificationService(OrderEventListener):
         sent = 0
         for (_, channel), records in groups.items():
             customer = records[0].customer
-            subject = f"Your Bitstock updates ({len(records)})"
+            subject = f"Your BitStock updates ({len(records)})"
             body = "\n".join(f"- {r.subject}" for r in records)
             digest = self._deliver(customer, None, channel, subject, body, digest_of=len(records))
             if digest.outcome == NotificationOutcome.SENT:

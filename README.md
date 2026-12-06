@@ -1,6 +1,6 @@
-# bright-current
+# BitStock
 
-Warehouse fulfilment backend for Bitstock, a computer parts and peripherals shop in Singapore: one Django project with two modules, run as a JSON API on MySQL 8.
+Warehouse fulfilment backend for BitStock, a computer parts and peripherals shop in Singapore: one Django project with two modules, run as a JSON API on MySQL 8.
 
 - **Inventory** (Module 2) covers the catalogue, stock, receiving, suppliers and purchase orders.
 - **Orders** (Module 1) covers customers, checkout, pick and pack, shipping, notifications, and returns and refunds.
@@ -79,7 +79,7 @@ It also leaves orders at different steps so you can try each part:
 
 ## Postman
 
-1. Import [docs/postman/bright-current.postman_collection.json](docs/postman/bright-current.postman_collection.json).
+1. Import [docs/postman/bitstock.postman_collection.json](docs/postman/bitstock.postman_collection.json).
 2. Open the collection's **Variables** and set `password` to the `DEMO_PASSWORD` value in your `.env`.
 3. Send **Inventory → 0. Who am I → Me (staff)** to check the login works.
 

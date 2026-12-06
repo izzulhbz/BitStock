@@ -1,4 +1,4 @@
-// Response shapes of the Bitstock API, as the Django serializers produce them.
+// Response shapes of the BitStock API, as the Django serializers produce them.
 // Decimal amounts arrive as strings ("3.50"); dates as ISO strings.
 
 export type Money = string;

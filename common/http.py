@@ -60,7 +60,7 @@ def api(*roles: str, public: bool = False):
             if not public:
                 if user is None or not user.is_active:
                     response = error(401, "Authentication required. Use HTTP Basic auth.")
-                    response["WWW-Authenticate"] = 'Basic realm="bright-current"'
+                    response["WWW-Authenticate"] = 'Basic realm="BitStock"'
                     return response
                 if not roles_of(user) & set(roles):
                     return error(403, f"This action needs the role: {' or '.join(roles)}.")

@@ -36,7 +36,7 @@ export function Help() {
           </section>
           <section id="about">
             <h2>About us</h2>
-            <p>Bitstock is a computer parts and peripherals warehouse in Singapore, selling to PC builders, gamers, schools and businesses. Every part is tracked by batch or serial number from goods-in to despatch.</p>
+            <p>BitStock is a computer parts and peripherals warehouse in Singapore, selling to PC builders, gamers, schools and businesses. Every part is tracked by batch or serial number from goods-in to despatch.</p>
           </section>
         </div>
       </div>
@@ -50,10 +50,10 @@ export function Returns() {
       <h1>Returns</h1>
       <p className="lead" style={{ marginTop: 24 }}>Return parts within 30 days of delivery.</p>
       <ol className="numbered">
-        <li><strong>Request.</strong> Contact customer service with your order number and the lines to return.</li>
-        <li><strong>Send.</strong> Pack the parts in their original box and packaging and send them back with the return number.</li>
-        <li><strong>Inspect.</strong> We check each part on arrival. Parts fit for resale go back on the shelf.</li>
-        <li><strong>Refund.</strong> We refund to the card you paid with. Large refunds need a manager's approval first.</li>
+        <li><span><strong>Request.</strong> Contact customer service with your order number and the lines to return.</span></li>
+        <li><span><strong>Send.</strong> Pack the parts in their original box and packaging and send them back with the return number.</span></li>
+        <li><span><strong>Inspect.</strong> We check each part on arrival. Parts fit for resale go back on the shelf.</span></li>
+        <li><span><strong>Refund.</strong> We refund to the card you paid with. Large refunds need a manager's approval first.</span></li>
       </ol>
       <p className="muted small" style={{ marginTop: 24 }}>Cancel an order that has not shipped from <Link to="/account/orders" className="text-link">your orders</Link> instead; the refund is automatic.</p>
     </div>

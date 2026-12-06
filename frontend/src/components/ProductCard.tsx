@@ -32,7 +32,7 @@ export function ProductCard({ item }: { item: CatalogueItem }) {
         </button>
       </div>
       <div className="card-body">
-        <span className="card-maker">{item.brand ?? type?.name ?? "Bitstock"}</span>
+        <span className="card-maker">{item.brand ?? type?.name ?? "BitStock"}</span>
         <h3 className="card-part" style={{ fontFamily: "var(--font-mono)", textTransform: "none", fontSize: 15, letterSpacing: 0 }}>
           <Link to={href}>{item.code}</Link>
         </h3>

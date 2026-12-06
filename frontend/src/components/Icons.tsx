@@ -33,9 +33,9 @@ export const SortIcon = ({ dir, ...p }: IconProps & { dir?: "asc" | "desc" | nul
 export const TrashIcon = (p: IconProps) => <Svg {...p}><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></Svg>;
 
 // Social marks, drawn as simple outlines.
-export const InstagramIcon = (p: IconProps) => <Svg {...p}><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="12" cy="12" r="3.5" /><path d="M17 7h.01" /></Svg>;
-export const YoutubeIcon = (p: IconProps) => <Svg {...p}><rect x="3" y="6" width="18" height="12" rx="3" /><path d="m10 9.5 4.5 2.5-4.5 2.5z" /></Svg>;
-export const LinkedinIcon = (p: IconProps) => <Svg {...p}><rect x="4" y="4" width="16" height="16" /><path d="M8 10v6M8 7.5v.01M12 16v-6M12 12.5c0-1.5 1-2.5 2.2-2.5S16 11 16 12.5V16" /></Svg>;
+// export const InstagramIcon = (p: IconProps) => <Svg {...p}><rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="12" cy="12" r="3.5" /><path d="M17 7h.01" /></Svg>;
+// export const YoutubeIcon = (p: IconProps) => <Svg {...p}><rect x="3" y="6" width="18" height="12" rx="3" /><path d="m10 9.5 4.5 2.5-4.5 2.5z" /></Svg>;
+// export const LinkedinIcon = (p: IconProps) => <Svg {...p}><rect x="4" y="4" width="16" height="16" /><path d="M8 10v6M8 7.5v.01M12 16v-6M12 12.5c0-1.5 1-2.5 2.2-2.5S16 11 16 12.5V16" /></Svg>;
 
 /** Placeholder line drawing of a part, shown until real product photography arrives. */
 export const PartOutline = (p: IconProps) => (

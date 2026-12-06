@@ -89,7 +89,7 @@ export default function ProductDetail() {
         </div>
 
         <div className="pdp-info">
-          <p className="eyebrow">{item.brand ?? type?.name ?? "Bitstock"}</p>
+          <p className="eyebrow">{item.brand ?? type?.name ?? "BitStock"}</p>
           <h1 className="pdp-part mono">{item.code}</h1>
           <p className="pdp-desc">{item.name}</p>
           <div className="pdp-badges">

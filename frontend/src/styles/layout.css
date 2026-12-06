@@ -54,20 +54,26 @@ main { display: block; min-height: 60vh; }
   font-family: var(--font-head);
   font-weight: 700;
   font-size: 24px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  /* the name is written BitStock, so keep its case */
+  text-transform: none;
   white-space: nowrap;
 }
 
 .logo:hover { text-decoration: none; }
 
+/* as tall as the capitals of the wordmark, and nudged to sit level with them, so its top and
+   bottom line up with the letters */
 .logo-mark {
-  width: 24px;
-  height: 24px;
-  background: var(--text);
-  display: grid;
-  place-items: center;
+  width: 0.71em;
+  height: 0.71em;
+  display: block;
+  flex: none;
+  transform: translateY(0.02em);
 }
+
+/* a block, so the drawing fills the mark's box instead of sitting on a line of text inside it */
+.logo-mark svg { display: block; }
 
 .primary-nav {
   display: none;
@@ -383,7 +389,6 @@ main { display: block; min-height: 60vh; }
   height: 56px;
 }
 
-.staff-bar .logo-mark { background: var(--bg); }
 .staff-bar a, .staff-bar button { color: var(--bg); }
 .staff-bar .spacer { flex: 1; }
 
@@ -391,7 +396,6 @@ main { display: block; min-height: 60vh; }
 @media (max-width: 419px) {
   .header-row { gap: var(--s1); }
   .logo { font-size: 19px; gap: 6px; min-width: 0; }
-  .logo-mark { width: 20px; height: 20px; }
   .header-actions { gap: 0; }
   .header-actions .icon-btn { width: 36px; }
   .header-actions .account-link { display: none; }

@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Bitstock API",
+    "name": "BitStock API",
     "description": "Inventory (Module 2) and Orders (Module 1). Run `python manage.py seed_demo --reset` first.\n\nAuth is HTTP Basic. Set {{password}} to DEMO_PASSWORD from your .env. Each request names the demo user it runs as; the collection default is the Warehouse Staff user.\n\nThe Orders folders are meant to run in order (Run collection works): later requests use IDs that earlier requests save into collection variables.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
