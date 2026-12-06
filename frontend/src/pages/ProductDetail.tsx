@@ -102,7 +102,7 @@ export default function ProductDetail() {
           <div>
             <h1 className="pdp-title">{item.name}</h1>
             {variant ? <p className="pdp-variant">{variant}</p> : null}
-            <p className="sku-code">SKU <span className="mono">{item.code}</span></p>
+            <p className="sku-code">SKU: <span className="mono">{item.code}</span></p>
           </div>
           <div className="pdp-badges">
             {item.category !== "STANDARD" ? <Badge>{HANDLING_LABEL[item.category]}</Badge> : null}

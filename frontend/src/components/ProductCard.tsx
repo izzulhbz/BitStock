@@ -71,7 +71,7 @@ function QuickView({ item, open, onClose }: { item: CatalogueItem; open: boolean
           <div>
             <h2 className="quick-title">{item.name}</h2>
             {variant ? <p className="item-variant">{variant}</p> : null}
-            <p className="sku-code">SKU <span className="mono">{item.code}</span></p>
+            <p className="sku-code">SKU: <span className="mono">{item.code}</span></p>
           </div>
           <p className="price" style={{ fontSize: 22 }}>{money(item.unit_price)} <span className="price-unit">each, excl. GST</span></p>
           <StockStatus available={item.available} />

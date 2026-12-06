@@ -19,7 +19,9 @@ export function imageUrl(name: string): string | undefined {
   const direct = BY_NAME.get(base);
   if (direct) return direct;
   if (!base.startsWith("product/")) return undefined;
-  return base.endsWith("-1") ? BY_NAME.get(base.slice(0, -2)) : /-\d+$/.test(base) ? undefined : BY_NAME.get(`${base}-1`);
+  // Codes can end in digits (RAM-VEN-32), so a bare name always tries its "-1" photo; a missing extra
+  // angle (CODE-2) just looks for CODE-2-1, which never exists.
+  return base.endsWith("-1") ? BY_NAME.get(base.slice(0, -2)) : BY_NAME.get(`${base}-1`);
 }
 
 /**
@@ -42,7 +44,7 @@ export function ImagePlaceholder({ alt, name, className = "", ratio, showLabel =
     const fit = name.startsWith("product/") ? " img-product" : "";
     return (
       <div className={`img-ph has-img${fit} ${className}`} data-image={name} style={style}>
-        <img src={url} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+        <img src={url} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />
       </div>
     );
   }

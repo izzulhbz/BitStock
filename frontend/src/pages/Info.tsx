@@ -42,12 +42,13 @@ export function Help() {
           </section>
           <section id="credits">
             <h2>Photo credits</h2>
-            <p className="small muted">Photos from Wikimedia Commons, resized and cropped to fit.</p>
+            <p className="small muted">Photos from Wikimedia Commons, Flickr and Pexels, resized, cropped or padded to fit. Where no licensed photo of the exact model exists, a similar product is shown.</p>
             <ul className="small credits">
               {PHOTO_CREDITS.map((c) => (
                 <li key={c.used}>
                   {c.used}: <a href={c.source} className="text-link">photo</a> by {c.artist},{" "}
                   <a href={c.licenseUrl} className="text-link">{c.license}</a>
+                  {c.note && <> ({c.note})</>}
                 </li>
               ))}
             </ul>

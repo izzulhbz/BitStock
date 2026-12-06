@@ -149,10 +149,11 @@
 
 .img-ph svg { width: 44%; max-width: 160px; height: auto; }
 
-/* a real photo: fills the frame; product shots sit whole on the grey, their white background
-   multiplied away so the cut-out blends in */
-.img-ph.has-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.img-ph.img-product img { object-fit: contain; padding: 8%; mix-blend-mode: multiply; }
+/* a real photo fills its frame. Product photos are squared up before they are added (padded with
+   their own background colour), so filling a square card crops nothing. */
+.img-ph.has-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; user-select: none; }
+/* product photos are cut out onto white, so their frame is white too */
+.img-ph.img-product.has-img { background: #fff; }
 
 .img-ph-label {
   position: absolute;
