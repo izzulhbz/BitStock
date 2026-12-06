@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { EmptyState, ErrorState, Notice, TableSkeleton, errorText } from "../components/Feedback";
 import { TrashIcon } from "../components/Icons";
+import { ItemName, useItemLabel } from "../components/ItemName";
 import { ImagePlaceholder } from "../components/Media";
 import { QtyStepper } from "../components/QtyStepper";
 import { StockStatus } from "../components/Status";
@@ -25,7 +26,7 @@ export default function Cart() {
       <div className="wrap">
         <PageTitle />
         <EmptyState title="Your cart is empty" action={<Link to="/search" className="btn">Browse parts</Link>}>
-          Search by part number, or browse by category.
+          Search for a part, or browse by category.
         </EmptyState>
       </div>
     );
@@ -110,6 +111,7 @@ function CartRow({ line }: { line: CartLine }) {
   };
 
   const shortBy = line.qty - line.available;
+  const label = useItemLabel()(line.code, line.name);
   const href = `/p/${encodeURIComponent(line.code)}`;
 
   return (
@@ -118,8 +120,7 @@ function CartRow({ line }: { line: CartLine }) {
         <ImagePlaceholder alt="" name={`product/${line.code}.jpg`} ratio="1 / 1" />
       </Link>
       <div className="cart-line-main">
-        <Link to={href} className="mono" style={{ fontWeight: 600 }}>{line.code}</Link>
-        <p className="small muted">{line.name}</p>
+        <ItemName code={line.code} name={line.name} href={href} />
         <StockStatus available={line.available} />
         {shortBy > 0 ? (
           <p className="small stock-low" role="status">
@@ -131,8 +132,8 @@ function CartRow({ line }: { line: CartLine }) {
         {error ? <p className="field-error" role="alert">{error}</p> : null}
       </div>
       <div className="cart-line-qty">
-        <QtyStepper size="sm" value={line.qty} onChange={(q) => run(() => cart.setQty(line.code, q))} disabled={busy} label={`Quantity of ${line.code}`} />
-        <button type="button" className="icon-btn" aria-label={`Remove ${line.code}`} onClick={() => run(() => cart.remove(line.code))} disabled={busy}>
+        <QtyStepper size="sm" value={line.qty} onChange={(q) => run(() => cart.setQty(line.code, q))} disabled={busy} label={`Quantity of ${label}`} />
+        <button type="button" className="icon-btn" aria-label={`Remove ${label}`} onClick={() => run(() => cart.remove(line.code))} disabled={busy}>
           <TrashIcon size={18} />
         </button>
       </div>

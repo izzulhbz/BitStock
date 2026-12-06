@@ -5,11 +5,13 @@ import { ApiError } from "../api/client";
 import { customers, shop } from "../api/endpoints";
 import type { ApiErrorBody, DeliveryMethod, Quote } from "../api/types";
 import { ErrorState, Notice, Skeleton, errorText } from "../components/Feedback";
+import { ItemName, useItemLabel } from "../components/ItemName";
 import { DELIVERY_LABEL } from "../lib/catalogue";
 import { grams, money, num } from "../lib/format";
 import { useApi } from "../lib/useApi";
 import { useAuth } from "../state/auth";
 import { useCart } from "../state/cart";
+import { useCatalogue } from "../state/catalogue";
 
 type Step = 1 | 2 | 3;
 
@@ -38,6 +40,8 @@ export default function Checkout() {
 function CheckoutFlow() {
   const { session, refreshCustomer } = useAuth();
   const cart = useCart();
+  const itemLabel = useItemLabel();
+  const { byCode } = useCatalogue();
   const navigate = useNavigate();
   const customer = session.kind === "customer" ? session.customer : undefined;
   const addresses = customer?.addresses ?? [];
@@ -160,7 +164,7 @@ function CheckoutFlow() {
               <Notice tone="warn" title="Some parts are short">
                 {shortLines.map((l) => (
                   <span key={l.sku_code} style={{ display: "block" }}>
-                    <span className="mono">{l.sku_code}</span>: {num(l.available)} available of {num(l.qty)} ordered.
+                    {itemLabel(l.sku_code, l.name)}: {num(l.available)} available of {num(l.qty)} ordered.
                   </span>
                 ))}
                 <label className="check" style={{ marginTop: 12 }}>
@@ -188,7 +192,7 @@ function CheckoutFlow() {
                   <span style={{ display: "block", marginTop: 8 }}>
                     {placeError.body.shortfalls.map((s) => (
                       <span key={s.sku_code} style={{ display: "block" }}>
-                        <span className="mono">{s.sku_code}</span>: short by {num(s.shortfall)} of {num(s.requested)}.
+                        {itemLabel(s.sku_code, byCode(s.sku_code)?.name ?? s.sku_code)}: short by {num(s.shortfall)} of {num(s.requested)}.
                       </span>
                     ))}
                   </span>
@@ -242,7 +246,7 @@ function ReviewLines({ quote }: { quote: Quote }) {
     <ul className="review-lines">
       {quote.lines.map((l) => (
         <li key={l.sku_code}>
-          <span><span className="mono" style={{ fontWeight: 600 }}>{l.sku_code}</span><br /><span className="small muted">{l.name}</span></span>
+          <ItemName code={l.sku_code} name={l.name} />
           <span className="mono small">{num(l.qty)} × {money(l.unit_price)}</span>
           <span className="mono">{money(l.line_total)}</span>
         </li>

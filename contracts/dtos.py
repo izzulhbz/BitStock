@@ -14,6 +14,9 @@ class SkuDTO:
     type_slug: str  # the product type, e.g. "graphics-cards"
     specs: dict  # the product's specs with the SKU's variant on top, e.g. {"vram_gb": 16, "length_mm": 267}
     warranty_months: int
+    # what sets this SKU apart from the product's other SKUs, e.g. {"vram_gb": 16}; empty when the
+    # product has one SKU. Already in specs too: this says which of those specs are the SKU's own.
+    variant: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

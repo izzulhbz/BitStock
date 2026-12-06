@@ -1,5 +1,6 @@
 // Static help pages: delivery, returns, payment, and not found.
 import { Link } from "react-router-dom";
+import { PHOTO_CREDITS } from "../assets/images/credits";
 
 export function Help() {
   return (
@@ -12,6 +13,7 @@ export function Help() {
           <a href="#bulk">Bulk and business quotes</a>
           <Link to="/returns">Returns</Link>
           <a href="#about">About us</a>
+          <a href="#credits">Photo credits</a>
         </nav>
         <div className="info-body">
           <section id="delivery">
@@ -37,6 +39,18 @@ export function Help() {
           <section id="about">
             <h2>About us</h2>
             <p>BitStock is a computer parts and peripherals warehouse in Singapore, selling to PC builders, gamers, schools and businesses. Every part is tracked by batch or serial number from goods-in to despatch.</p>
+          </section>
+          <section id="credits">
+            <h2>Photo credits</h2>
+            <p className="small muted">Photos from Wikimedia Commons, resized and cropped to fit.</p>
+            <ul className="small credits">
+              {PHOTO_CREDITS.map((c) => (
+                <li key={c.used}>
+                  {c.used}: <a href={c.source} className="text-link">photo</a> by {c.artist},{" "}
+                  <a href={c.licenseUrl} className="text-link">{c.license}</a>
+                </li>
+              ))}
+            </ul>
           </section>
         </div>
       </div>
@@ -65,7 +79,7 @@ export function NotFoundPage() {
     <div className="wrap narrow" style={{ paddingTop: 64 }}>
       <p className="eyebrow">Error 404</p>
       <h1 style={{ marginTop: 8 }}>Page not found</h1>
-      <p className="muted" style={{ margin: "16px 0 32px" }}>The link may be out of date. Search by part number, or start from the home page.</p>
+      <p className="muted" style={{ margin: "16px 0 32px" }}>The link may be out of date. Search for a part, or start from the home page.</p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <Link to="/" className="btn">Go to home page</Link>
         <Link to="/search" className="btn btn-outline">Browse parts</Link>

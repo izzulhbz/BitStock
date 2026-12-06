@@ -8,6 +8,7 @@ import { AddToCartButton } from "../components/AddToCart";
 import { EmptyState, ErrorState, GridSkeleton, TableSkeleton } from "../components/Feedback";
 import { FilterIcon, GridIcon, ListIcon, SortIcon } from "../components/Icons";
 import { Sheet } from "../components/Overlay";
+import { ItemName } from "../components/ItemName";
 import { ProductCard } from "../components/ProductCard";
 import { StockStatus } from "../components/Status";
 import { ALL_PRODUCTS, CLEARANCE, HANDLING_LABEL, applyFacets, inType, readFacets, specOptions, stockState, type Facets } from "../lib/catalogue";
@@ -24,7 +25,7 @@ const SORTS: { value: string; label: string }[] = [
   { value: "price-asc", label: "Price, low to high" },
   { value: "price-desc", label: "Price, high to low" },
   { value: "stock-desc", label: "Stock, most first" },
-  { value: "code-asc", label: "Part number, A to Z" },
+  { value: "name-asc", label: "Name, A to Z" },
 ];
 
 const HANDLING: HandlingCategory[] = ["STANDARD", "FRAGILE", "BATTERY"];
@@ -209,7 +210,7 @@ function Results({ title, crumbs = [], typeSlug, clearance = false, query, items
               title="No parts match"
               action={activeFilters ? <button type="button" className="btn btn-outline" onClick={clearFilters}>Clear filters</button> : <Link to={`/c/${ALL_PRODUCTS.slug}`} className="btn btn-outline">Browse all products</Link>}
             >
-              {activeFilters ? "No parts match these filters." : query ? `Nothing matches “${query}”. Check the part number, or search a shorter keyword.` : "Nothing is listed in this range yet."}
+              {activeFilters ? "No parts match these filters." : query ? `Nothing matches “${query}”. Check the spelling, or search a shorter keyword.` : "Nothing is listed in this range yet."}
             </EmptyState>
           ) : view === "grid" ? (
             <div className="grid">
@@ -392,8 +393,7 @@ function PartsTable({ items, sort, onSort }: { items: CatalogueItem[]; sort: str
         <caption className="visually-hidden">Parts, sortable by column</caption>
         <thead>
           <tr>
-            {head("code", "Part number")}
-            {head("name", "Description")}
+            {head("name", "Product")}
             <th scope="col">Handling</th>
             {head("weight", "Weight", true)}
             {head("stock", "Stock")}
@@ -404,8 +404,7 @@ function PartsTable({ items, sort, onSort }: { items: CatalogueItem[]; sort: str
         <tbody>
           {items.map((item) => (
             <tr key={item.code}>
-              <td className="mono" style={{ fontWeight: 600 }}><Link to={`/p/${encodeURIComponent(item.code)}`}>{item.code}</Link></td>
-              <td>{item.name}</td>
+              <td><ItemName code={item.code} name={item.name} href={`/p/${encodeURIComponent(item.code)}`} /></td>
               <td className="small">{HANDLING_LABEL[item.category]}</td>
               <td className="num">{grams(item.unit_weight_g)}</td>
               <td><StockStatus available={item.available} /></td>

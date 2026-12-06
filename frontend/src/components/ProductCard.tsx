@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { CatalogueItem } from "../api/types";
-import { HANDLING_LABEL, cardSpecs, formatSpec, warrantyText } from "../lib/catalogue";
+import { HANDLING_LABEL, cardSpecs, formatSpec, variantText, warrantyText } from "../lib/catalogue";
 import { grams, money } from "../lib/format";
 import { useCatalogue } from "../state/catalogue";
 import { AddToCartButton } from "./AddToCart";
@@ -15,6 +15,8 @@ export function ProductCard({ item }: { item: CatalogueItem }) {
   const [quick, setQuick] = useState(false);
   const href = `/p/${encodeURIComponent(item.code)}`;
   const type = useCatalogue().taxonomy.get(item.type_slug);
+  const fields = type?.spec_fields ?? [];
+  const variant = variantText(item, fields);
 
   return (
     <article className="card">
@@ -33,11 +35,14 @@ export function ProductCard({ item }: { item: CatalogueItem }) {
       </div>
       <div className="card-body">
         <span className="card-maker">{item.brand ?? type?.name ?? "BitStock"}</span>
-        <h3 className="card-part" style={{ fontFamily: "var(--font-mono)", textTransform: "none", fontSize: 15, letterSpacing: 0 }}>
-          <Link to={href}>{item.code}</Link>
+        <h3 className="card-title">
+          <Link to={href}>
+            {item.name}
+            {variant ? <span className="visually-hidden">, {variant}</span> : null}
+          </Link>
         </h3>
-        <p className="card-name">{item.name}</p>
-        <p className="card-specs">{cardSpecs(item, type?.spec_fields ?? []).join(" · ")}</p>
+        {variant ? <p className="card-variant" aria-hidden="true">{variant}</p> : null}
+        <p className="card-specs">{cardSpecs(item, fields).join(" · ")}</p>
         <StockStatus available={item.available} />
         <p className="card-price">
           <span className="price">{money(item.unit_price)}</span>
@@ -56,13 +61,18 @@ function QuickView({ item, open, onClose }: { item: CatalogueItem; open: boolean
     .filter((f) => item.specs[f.key] !== undefined)
     .slice(0, 4)
     .map((f): [string, string] => [f.label, formatSpec(item.specs[f.key], f)]);
+  const variant = variantText(item, fields);
+  const title = variant ? `${item.name}, ${variant}` : item.name;
   return (
-    <Modal open={open} onClose={onClose} label={`Quick view: ${item.code}`}>
+    <Modal open={open} onClose={onClose} label={`Quick view: ${title}`}>
       <div className="quick">
-        <ImagePlaceholder alt={`${item.code} ${item.name}`} name={`product/${item.code}.jpg`} ratio="1 / 1" />
+        <ImagePlaceholder alt={title} name={`product/${item.code}.jpg`} ratio="1 / 1" />
         <div className="quick-info">
-          <p className="mono" style={{ fontSize: 22, fontWeight: 600 }}>{item.code}</p>
-          <p className="muted">{item.name}</p>
+          <div>
+            <h2 className="quick-title">{item.name}</h2>
+            {variant ? <p className="item-variant">{variant}</p> : null}
+            <p className="sku-code">SKU <span className="mono">{item.code}</span></p>
+          </div>
           <p className="price" style={{ fontSize: 22 }}>{money(item.unit_price)} <span className="price-unit">each, excl. GST</span></p>
           <StockStatus available={item.available} />
           <SpecTable

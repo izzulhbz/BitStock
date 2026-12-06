@@ -5,6 +5,7 @@ import { ApiError } from "../api/client";
 import { orders } from "../api/endpoints";
 import type { OrderDetail as Order, OrderSummary } from "../api/types";
 import { EmptyState, ErrorState, Notice, Skeleton, TableSkeleton, errorText } from "../components/Feedback";
+import { ItemName } from "../components/ItemName";
 import { OrderStatusLabel } from "../components/Status";
 import { DELIVERY_LABEL, LINE_STATUS_LABEL } from "../lib/catalogue";
 import { date, dateTime, money, num } from "../lib/format";
@@ -356,9 +357,7 @@ function OrderLines({ order, withStatus }: { order: Order; withStatus?: boolean 
           {order.lines.map((l) => (
             <tr key={l.line_no}>
               <td>
-                <Link to={`/p/${encodeURIComponent(l.sku_code)}`} className="mono" style={{ fontWeight: 600 }}>{l.sku_code}</Link>
-                <br />
-                <span className="small muted">{l.sku_name}</span>
+                <ItemName code={l.sku_code} name={l.sku_name} href={`/p/${encodeURIComponent(l.sku_code)}`} />
               </td>
               <td className="num">{num(l.qty)}</td>
               <td className="num">{money(l.unit_price)}</td>

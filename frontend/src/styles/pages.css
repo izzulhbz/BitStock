@@ -24,6 +24,11 @@ legend { padding: 0; font-family: var(--font-head); font-weight: 700; font-size:
 .hero { position: relative; background: var(--surface); }
 .hero-media { position: absolute; inset: 0; }
 .hero-media svg { opacity: 0.6; width: 30%; max-width: 360px; margin-left: 40%; }
+/* with a photo, fade it into the grey behind the copy so the text stays readable */
+.hero-media.has-img::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--surface) 0%, rgb(242 242 240 / 0.92) 38%, rgb(242 242 240 / 0) 72%); }
+@media (max-width: 899px) {
+  .hero-media.has-img::after { background: linear-gradient(0deg, var(--surface) 0%, rgb(242 242 240 / 0.9) 55%, rgb(242 242 240 / 0.35) 100%); }
+}
 
 .hero-copy {
   position: relative;
@@ -78,7 +83,9 @@ legend { padding: 0; font-family: var(--font-head); font-weight: 700; font-size:
 }
 .hero-btn:hover { background: var(--text); color: #fff; }
 
-.hero-dots { display: flex; align-items: center; }
+/* on a white strip like the arrows, so the bars show over any photo */
+.hero-dots { display: flex; align-items: center; height: 40px; padding: 0 4px; background: #fff; border: 1px solid var(--text); border-radius: var(--radius-btn); }
+.hero-dots .hero-dot { height: 38px; }
 .hero-dot {
   display: grid;
   place-items: center;
@@ -222,8 +229,8 @@ legend { padding: 0; font-family: var(--font-head); font-weight: 700; font-size:
 .pdp-thumbs .img-ph svg { width: 50%; }
 
 .pdp-info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); align-content: start; }
-.pdp-part { font-family: var(--font-mono); text-transform: none; font-size: clamp(28px, 3vw, 40px); font-weight: 600; letter-spacing: -0.01em; }
-.pdp-desc { font-size: 18px; }
+.pdp-title { font-size: clamp(28px, 3vw, 40px); line-height: 1.05; }
+.pdp-variant { font-size: 18px; font-weight: 500; margin-top: var(--s1); }
 .pdp-badges:empty { display: none; }
 .pdp-stock { padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .pdp-price { display: flex; align-items: baseline; gap: var(--s1); }
@@ -247,6 +254,8 @@ legend { padding: 0; font-family: var(--font-head); font-weight: 700; font-size:
 .quick { display: grid; gap: var(--s4); }
 @media (min-width: 720px) { .quick { grid-template-columns: 1fr 1fr; } }
 .quick-info { display: grid; gap: 12px; align-content: start; }
+.quick-title { font-size: 26px; line-height: 1.05; padding-right: var(--s5); }
+.quick-info .item-variant { font-size: 16px; color: var(--text); font-weight: 500; margin-top: 6px; }
 
 /* cart */
 .cart-layout { display: grid; gap: var(--s5); }
@@ -428,3 +437,4 @@ legend { padding: 0; font-family: var(--font-head); font-weight: 700; font-size:
   color: var(--text);
 }
 .brand-list a:hover { border-color: var(--text); text-decoration: none; }
+.credits { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }

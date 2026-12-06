@@ -85,6 +85,7 @@ export function Footer() {
               <Link to="/help#terms">Terms of sale</Link>
               <Link to="/help#privacy">Privacy</Link>
               <Link to="/help#cookies">Cookies</Link>
+              <Link to="/help#credits">Photo credits</Link>
             </nav>
             <p>© {new Date().getFullYear()} BitStock</p>
           </div>

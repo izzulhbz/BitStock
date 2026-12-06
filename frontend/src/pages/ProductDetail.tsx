@@ -3,12 +3,12 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { shop } from "../api/endpoints";
 import { AddToCartButton } from "../components/AddToCart";
 import { EmptyState, ErrorState, Skeleton, errorText } from "../components/Feedback";
-import { ImagePlaceholder } from "../components/Media";
+import { ImagePlaceholder, imageUrl } from "../components/Media";
 import { ProductCard } from "../components/ProductCard";
 import { QtyStepper } from "../components/QtyStepper";
 import { SpecTable } from "../components/SpecTable";
 import { Badge, StockStatus } from "../components/Status";
-import { HANDLING_LABEL, formatSpec, warrantyText } from "../lib/catalogue";
+import { HANDLING_LABEL, formatSpec, variantText, warrantyText } from "../lib/catalogue";
 import { grams, money, num } from "../lib/format";
 import { useApi } from "../lib/useApi";
 import { useCart } from "../state/cart";
@@ -48,11 +48,18 @@ export default function ProductDetail() {
   const specRows = (type?.spec_fields ?? [])
     .filter((f) => item.specs[f.key] !== undefined)
     .map((f): [string, string] => [f.label, formatSpec(item.specs[f.key], f)]);
+  const variant = variantText(item, type?.spec_fields ?? []);
+  const title = variant ? `${item.name}, ${variant}` : item.name;
   // Other parts of the same type, other sizes of this product first.
   const alternatives = (catalogue.items ?? [])
     .filter((i) => i.code !== item.code && i.type_slug === item.type_slug)
     .sort((a, b) => Number(b.name === item.name) - Number(a.name === item.name));
   const maxQty = Math.max(1, item.available);
+  // With no photos yet, three stand-ins show where extra angles go; once there is a main photo,
+  // only the angles that exist.
+  const thumbs = imageUrl(`product/${item.code}-1.jpg`)
+    ? [1, 2, 3].filter((n) => imageUrl(`product/${item.code}-${n}.jpg`))
+    : [1, 2, 3];
 
   const buyNow = async () => {
     setBuyError(undefined);
@@ -75,23 +82,28 @@ export default function ProductDetail() {
           </span>
         ))}
         <span aria-hidden="true">/</span>
-        <span aria-current="page" className="mono">{item.code}</span>
+        <span aria-current="page">{item.name}</span>
       </nav>
 
       <div className="pdp">
         <div className="pdp-gallery">
-          <ImagePlaceholder alt={`${item.code}, ${item.name}`} name={`product/${item.code}-1.jpg`} ratio="1 / 1" showLabel />
-          <div className="pdp-thumbs" aria-label="More images">
-            {[1, 2, 3].map((n) => (
-              <ImagePlaceholder key={n} alt="" name={`product/${item.code}-${n}.jpg`} ratio="1 / 1" />
-            ))}
-          </div>
+          <ImagePlaceholder alt={title} name={`product/${item.code}-1.jpg`} ratio="1 / 1" showLabel />
+          {thumbs.length > 1 ? (
+            <div className="pdp-thumbs" aria-label="More images">
+              {thumbs.map((n) => (
+                <ImagePlaceholder key={n} alt="" name={`product/${item.code}-${n}.jpg`} ratio="1 / 1" />
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div className="pdp-info">
           <p className="eyebrow">{item.brand ?? type?.name ?? "BitStock"}</p>
-          <h1 className="pdp-part mono">{item.code}</h1>
-          <p className="pdp-desc">{item.name}</p>
+          <div>
+            <h1 className="pdp-title">{item.name}</h1>
+            {variant ? <p className="pdp-variant">{variant}</p> : null}
+            <p className="sku-code">SKU <span className="mono">{item.code}</span></p>
+          </div>
           <div className="pdp-badges">
             {item.category !== "STANDARD" ? <Badge>{HANDLING_LABEL[item.category]}</Badge> : null}
           </div>
@@ -146,7 +158,7 @@ export default function ProductDetail() {
           {tab === "specs" ? (
             <div className="spec-cols">
               <SpecTable caption="Specifications" rows={[
-                ["Part number", item.code],
+                ["SKU", item.code],
                 ...(item.brand ? [["Brand", item.brand] as [string, string]] : []),
                 ...(type ? [["Category", type.name] as [string, string]] : []),
                 ...specRows,
@@ -160,13 +172,13 @@ export default function ProductDetail() {
               ]} />
             </div>
           ) : tab === "datasheet" ? (
-            <p className="muted">No manual or driver download is on file for {item.code}. Check the maker's support site.</p>
+            <p className="muted">No manual or driver download is on file for {title}. Check the maker's support site.</p>
           ) : alternatives.length ? (
             <div className="grid grid-4">
               {alternatives.map((alt) => <ProductCard key={alt.code} item={alt} />)}
             </div>
           ) : (
-            <p className="muted">No alternative parts listed for {item.code}.</p>
+            <p className="muted">No alternative parts listed for {title}.</p>
           )}
         </div>
       </section>

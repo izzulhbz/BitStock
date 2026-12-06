@@ -1,4 +1,4 @@
-// Search panel: part numbers and keywords. Suggestions come from the catalogue search
+// Search panel: product names and keywords (SKU codes still match). Suggestions come from the catalogue search
 // endpoint (debounced); the API has no separate autocomplete endpoint.
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -6,6 +6,7 @@ import { shop } from "../api/endpoints";
 import type { CatalogueItem } from "../api/types";
 import { money } from "../lib/format";
 import { CloseIcon, SearchIcon } from "./Icons";
+import { ItemName } from "./ItemName";
 import { StockStatus } from "./Status";
 
 export function SearchPanel({ onClose }: { onClose: () => void }) {
@@ -73,14 +74,14 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
       <div className="wrap">
         <form onSubmit={submit} className="search-field">
           <SearchIcon />
-          <label htmlFor="site-search" className="visually-hidden">Search by part number or keyword</label>
+          <label htmlFor="site-search" className="visually-hidden">Search parts</label>
           <input
             ref={input}
             id="site-search"
             type="search"
             autoComplete="off"
             spellCheck={false}
-            placeholder="Part number or keyword, e.g. GPU-4060TI-16G, ssd"
+            placeholder="Search parts, e.g. RTX 4060, SSD, keyboard"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={onKeyDown}
@@ -105,10 +106,8 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
                 onClick={onClose}
                 tabIndex={-1}
               >
-                <span className="mono" style={{ fontWeight: 600 }}>{item.code}</span>
                 <span className="small">
-                  {item.name}
-                  <br />
+                  <ItemName code={item.code} name={item.name} />
                   <StockStatus available={item.available} />
                 </span>
                 <span className="mono small">{money(item.unit_price)}</span>
@@ -118,7 +117,7 @@ export function SearchPanel({ onClose }: { onClose: () => void }) {
         </ul>
         <div className="search-foot small muted" aria-live="polite">
           {failed ? "Suggestions are unavailable. Press Enter to search." : null}
-          {results && results.length === 0 ? <>No parts match “{q.trim()}”. Check the part number or try a shorter keyword.</> : null}
+          {results && results.length === 0 ? <>No parts match “{q.trim()}”. Check the spelling or try a shorter keyword.</> : null}
           {results && results.length > 0 ? (
             <button type="button" className="text-link" onClick={() => go(`/search?q=${encodeURIComponent(q.trim())}`)}>
               See all results for “{q.trim()}”

@@ -26,6 +26,7 @@ def _to_dto(sku: Sku) -> SkuDTO:
         type_slug=product.product_type.slug,
         specs=sku.specs(),
         warranty_months=product.warranty_months,
+        variant=dict(sku.variant or {}),
     )
 
 

@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { shop } from "../api/endpoints";
 import type { CatalogueItem, ProductType } from "../api/types";
-import { buildTaxonomy, type Taxonomy } from "../lib/catalogue";
+import { buildTaxonomy, variantText, type Taxonomy } from "../lib/catalogue";
 
 interface CatalogueValue {
   items: CatalogueItem[] | undefined;
@@ -61,4 +61,16 @@ export function useCatalogue(): CatalogueValue {
   const value = useContext(CatalogueContext);
   if (!value) throw new Error("useCatalogue needs CatalogueProvider");
   return value;
+}
+
+/** Looks up what sets a SKU apart (e.g. "16 GB"); "" for a SKU with no variant or one not in the catalogue. */
+export function useVariantOf(): (code: string) => string {
+  const { byCode, taxonomy } = useCatalogue();
+  return useCallback(
+    (code: string) => {
+      const item = byCode(code);
+      return item ? variantText(item, taxonomy.get(item.type_slug)?.spec_fields ?? []) : "";
+    },
+    [byCode, taxonomy],
+  );
 }

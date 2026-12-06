@@ -19,6 +19,8 @@ export interface CatalogueItem {
   specs: Record<string, SpecValue>;
   warranty_months: number;
   available: number;
+  /** What sets this SKU apart from the product's other SKUs, e.g. {"vram_gb": 16}; {} when it has none. */
+  variant: Record<string, SpecValue>;
 }
 
 export type SpecKind = "TEXT" | "NUMBER" | "BOOLEAN";

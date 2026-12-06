@@ -72,7 +72,8 @@ C('StockReturn', 'Interface', [], ['+ restock(unit_ref, location_code, qty) None
 C('StockEventListener', 'Interface', [], ['+ on_low_stock(sku_code: str) None', '+ on_out_of_stock(sku_code: str) None',
                                           '+ on_back_in_stock(sku_code: str) None'])
 C('SkuDTO', 'DTO', ['+ code: str', '+ name: str', '+ unit_price: Decimal', '+ unit_weight_g: int', '+ category: str',
-                    '+ brand: Optional[str]', '+ type_slug: str', '+ specs: dict', '+ warranty_months: int'])
+                    '+ brand: Optional[str]', '+ type_slug: str', '+ specs: dict', '+ warranty_months: int',
+                    '+ variant: dict'])
 C('CatalogueQuery', 'DTO', ['+ text: str', '+ type_slug: Optional[str]', '+ brand: Optional[str]', '+ specs: dict[str, list[str]]'])
 C('ProductTypeDTO', 'DTO', ['+ slug: str', '+ name: str', '+ parent_slug: Optional[str]', '+ spec_fields: list[SpecFieldDTO]'])
 C('SpecFieldDTO', 'DTO', ['+ key: str', '+ label: str', '+ kind: SpecKind', '+ unit: str', '+ filterable: bool'])
@@ -105,7 +106,8 @@ C('StockReservation', 'Interface', [], ['+ available(sku_code: str) int', '+ res
                                         '+ release(order_line_ref: str) None', '+ commit(order_line_ref: str) None'])
 C('StockReturn', 'Interface', [], ['+ restock(unit_ref, location_code) None', '+ write_off(unit_ref, reason) None'])
 C('SkuDTO', 'DTO', ['+ code: str', '+ name: str', '+ unit_price: Decimal', '+ unit_weight_g: int', '+ category: ProductCategory',
-                    '+ brand: Optional[str]', '+ type_slug: str', '+ specs: dict', '+ warranty_months: int'])
+                    '+ brand: Optional[str]', '+ type_slug: str', '+ specs: dict', '+ warranty_months: int',
+                    '+ variant: dict'])
 C('CatalogueQuery', 'DTO', ['+ text: str', '+ type_slug: Optional[str]', '+ brand: Optional[str]', '+ specs: dict[str, list[str]]'])
 C('ProductTypeDTO', 'DTO', ['+ slug: str', '+ name: str', '+ parent_slug: Optional[str]', '+ spec_fields: list[SpecFieldDTO]'])
 C('SpecFieldDTO', 'DTO', ['+ key: str', '+ label: str', '+ kind: SpecKind', '+ unit: str', '+ filterable: bool'])
@@ -220,7 +222,8 @@ C('StockReservation', 'Interface', [], ['+ available(sku_code: str) int', '+ res
 C('StockReturn', 'Interface', [], ['+ restock(unit_ref, location_code, qty) None', '+ write_off(unit_ref, reason, qty) None'])
 C('StockEventListener', 'Interface', [], ['+ on_low_stock(sku_code: str) None', '+ on_out_of_stock(sku_code: str) None', '+ on_back_in_stock(sku_code: str) None'])
 C('SkuDTO', 'DTO', ['+ code: str', '+ name: str', '+ unit_price: Decimal', '+ unit_weight_g: int', '+ category: str',
-                    '+ brand: Optional[str]', '+ type_slug: str', '+ specs: dict', '+ warranty_months: int'])
+                    '+ brand: Optional[str]', '+ type_slug: str', '+ specs: dict', '+ warranty_months: int',
+                    '+ variant: dict'])
 C('CatalogueQuery', 'DTO', ['+ text: str', '+ type_slug: Optional[str]', '+ brand: Optional[str]', '+ specs: dict[str, list[str]]'])
 C('ProductTypeDTO', 'DTO', ['+ slug: str', '+ name: str', '+ parent_slug: Optional[str]', '+ spec_fields: list[SpecFieldDTO]'])
 C('SpecFieldDTO', 'DTO', ['+ key: str', '+ label: str', '+ kind: str', '+ unit: str', '+ filterable: bool'])

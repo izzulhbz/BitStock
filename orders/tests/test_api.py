@@ -127,3 +127,17 @@ class OrdersApiTests(TestCase):
         self.assertEqual(types["monitors"]["spec_fields"][0]["unit"], "Hz")
         self.assertEqual(self.client.get("/api/shop/brands/").json(), ["Dell"])
 
+    def test_shop_says_what_sets_each_sku_apart(self):
+        c = inventory.catalogue()
+        c.create_type("graphics-cards", "Graphics cards", spec_fields=[
+            {"key": "vram_gb", "label": "Memory", "kind": "NUMBER", "unit": "GB", "filterable": True},
+            {"key": "length_mm", "label": "Length", "kind": "NUMBER", "unit": "mm", "filterable": False}])
+        p = c.create_product("Ventus 2X", "graphics-cards", None, "FRAGILE", {"length_mm": 199})
+        c.add_sku(p.pk, "GPU-8G", {"vram_gb": 8}, 1200, "439.00", TrackingMethod.SERIAL)
+        c.add_sku(p.pk, "GPU-16G", {"vram_gb": 16}, 1250, "599.00", TrackingMethod.SERIAL)
+
+        rows = {r["code"]: r for r in self.client.get("/api/shop/catalogue/?type=graphics-cards").json()}
+        self.assertEqual(rows["GPU-16G"]["variant"], {"vram_gb": 16})
+        self.assertEqual(rows["GPU-16G"]["specs"], {"length_mm": 199, "vram_gb": 16})
+        self.assertEqual((rows["GPU-8G"]["name"], rows["GPU-8G"]["variant"]), ("Ventus 2X", {"vram_gb": 8}))
+

@@ -5,7 +5,6 @@ import { ImagePlaceholder } from "../components/Media";
 import { HeroCarousel, type HeroSlide } from "../components/HeroCarousel";
 import { ProductCard } from "../components/ProductCard";
 import { ALL_PRODUCTS, inType, stockState } from "../lib/catalogue";
-import { money, num } from "../lib/format";
 import { useCatalogue } from "../state/catalogue";
 
 /** The hero's slides: one featured range each. The stock and "from" price come from the live catalogue. */
@@ -31,22 +30,16 @@ export default function Home() {
     // once the catalogue is in, skip a range that sells nothing
     .filter((f) => !items || inType(items, taxonomy, f.type).length > 0)
     .map((f) => {
-      const range = items ? inType(items, taxonomy, f.type) : [];
-      const stock = range.reduce((n, i) => n + i.available, 0);
-      const from = range.length ? Math.min(...range.map((i) => Number(i.unit_price))) : null;
       return {
         id: f.type,
         label: f.eyebrow,
-        media: <ImagePlaceholder className="hero-media" alt={f.alt} name={f.image} showLabel />,
+        media: <ImagePlaceholder className="hero-media" alt={f.alt} name={f.image} showLabel eager />,
         content: (
           <>
             <p className="eyebrow">{f.eyebrow}</p>
             <h2 className="hero-title">{f.title}</h2>
             <p className="hero-sub">
               {f.copy}
-              {from !== null ? (
-                <span className="mono"> From {money(from)}{stock > 0 ? ` · ${num(stock)} in stock · Ships today.` : " · Back soon."}</span>
-              ) : null}
             </p>
             <Link to={`/c/${f.type}`} className="btn btn-cta">{f.cta}</Link>
           </>

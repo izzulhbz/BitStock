@@ -90,11 +90,29 @@ export function formatSpec(value: SpecValue, field?: SpecField): string {
 }
 
 /** Up to three short specs for cards, e.g. "16 GB · GeForce RTX 4060 Ti". A true yes/no spec shows its label. */
+/** What sets this SKU apart from the product's other SKUs, e.g. "16 GB" or "Black · 1 m"; "" when nothing does. */
+export function variantText(item: CatalogueItem, fields: SpecField[]): string {
+  const variant = item.variant ?? {};
+  const keys = Object.keys(variant);
+  if (!keys.length) return "";
+  const byKey = new Map(fields.map((f) => [f.key, f]));
+  // in the type's spec order, then anything the type does not list
+  const ordered = [...fields.map((f) => f.key).filter((k) => k in variant), ...keys.filter((k) => !byKey.has(k))];
+  return ordered
+    .map((k) => {
+      const field = byKey.get(k);
+      const value = variant[k];
+      return field && value === true ? field.label : formatSpec(value, field);
+    })
+    .join(" · ");
+}
+
+/** Up to three specs for a product card, leaving out the variant (the card shows that on its own line). */
 export function cardSpecs(item: CatalogueItem, fields: SpecField[]): string[] {
   const out: string[] = [];
   for (const field of fields) {
     const value = item.specs[field.key];
-    if (value === undefined || value === false) continue;
+    if (value === undefined || value === false || field.key in (item.variant ?? {})) continue;
     out.push(value === true ? field.label : formatSpec(value, field));
     if (out.length === 3) break;
   }

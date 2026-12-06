@@ -149,6 +149,11 @@
 
 .img-ph svg { width: 44%; max-width: 160px; height: auto; }
 
+/* a real photo: fills the frame; product shots sit whole on the grey, their white background
+   multiplied away so the cut-out blends in */
+.img-ph.has-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.img-ph.img-product img { object-fit: contain; padding: 8%; mix-blend-mode: multiply; }
+
 .img-ph-label {
   position: absolute;
   left: var(--s2);
@@ -206,9 +211,18 @@
 }
 
 .card-maker { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-2); }
-.card-part { font-family: var(--font-mono); font-weight: 600; font-size: 15px; }
-.card-part a:hover { text-decoration: underline; }
-.card-name { font-size: 14px; color: var(--text-2); }
+.card-title { font-family: var(--font-body); text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.card-title a:hover { text-decoration: underline; }
+.card-variant { font-size: 14px; font-weight: 500; }
+
+/* a part named to shoppers: product name, then what sets this SKU apart */
+.item-name { display: grid; gap: 2px; }
+.item-name > :first-child { font-weight: 600; }
+.item-variant { font-size: 13px; color: var(--text-2); }
+
+/* the SKU code, shown only in quick view and on the product page */
+.sku-code { font-size: 13px; color: var(--text-2); margin-top: 6px; }
+.sku-code .mono { color: var(--text); }
 .card-specs { font-family: var(--font-mono); font-size: 12px; color: var(--text-2); }
 .card-price { display: flex; align-items: baseline; gap: var(--s1); margin-top: 4px; }
 .price { font-family: var(--font-mono); font-weight: 600; font-size: 16px; }

@@ -244,7 +244,7 @@ main { display: block; min-height: 60vh; }
 
 .suggestions li a {
   display: grid;
-  grid-template-columns: minmax(140px, 220px) 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: var(--s2);
   padding: 12px 0;
   border-bottom: 1px solid var(--border);
