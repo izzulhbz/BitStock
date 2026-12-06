@@ -443,8 +443,7 @@ legend { padding: 0; font-family: var(--font-head); font-weight: 700; font-size:
 .po-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); }
 .po-head .select { min-height: 36px; font-size: 14px; }
 .po-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.receive .loc { width: 120px; }
-.receive .serials { width: 180px; min-height: 36px; padding: 6px 8px; resize: vertical; font-size: 13px; }
+
 
 /* long single words (ELECTROMECHANICAL) on small phones */
 @media (max-width: 599px) {

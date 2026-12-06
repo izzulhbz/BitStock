@@ -1,7 +1,7 @@
 """Service tests against the real database (MySQL in Docker)."""
 from datetime import timedelta
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from inventory import container
@@ -126,12 +126,30 @@ class ReceivingTests(TestCase):
             receive(self.po.pk, self.line.pk, 11, "C-01-01-A", self.staff, batch_no="L1")
         receive(self.po.pk, self.line.pk, 11, "C-01-01-A", self.staff, batch_no="L1", allow_over=True)
 
-    def test_bad_location_and_missing_batch_rejected(self):
+    def test_bad_location_rejected(self):
         receive = container.receiving().receive
         with self.assertRaises(DomainError):
             receive(self.po.pk, self.line.pk, 1, "shelf 4", self.staff, batch_no="L1")
-        with self.assertRaises(DomainError):
-            receive(self.po.pk, self.line.pk, 1, "C-01-01-A", self.staff)
+
+    @override_settings(INVENTORY_WAREHOUSE_LOCATION="WH-01-01-A")
+    def test_quantity_only_goes_into_the_warehouse(self):
+        receive = container.receiving().receive
+        first = receive(self.po.pk, self.line.pk, 3, None, self.staff)[0]
+        self.assertEqual(first.location_code, "WH-01-01-A")
+        self.assertEqual(first.batch_no, f"PO{self.po.pk}-{timezone.localdate():%Y%m%d}")
+        # every later delivery goes to the same place
+        self.assertEqual(receive(self.po.pk, self.line.pk, 2, None, self.staff)[0].location_code, "WH-01-01-A")
+
+    def test_serial_items_get_warehouse_unit_numbers(self):
+        f.serial_sku("RPI5-8GB")
+        po = f.sent_po(f.supplier("PiParts"), "RPI5-8GB", 5, self.staff)
+        line = po.lines.first()
+        receive = container.receiving().receive
+        units = receive(po.pk, line.pk, 2, None, self.staff)
+        self.assertEqual([u.serial_no for u in units], [f"RPI5-8GB-PO{po.pk}-{line.pk}-0001", f"RPI5-8GB-PO{po.pk}-{line.pk}-0002"])
+        units = receive(po.pk, line.pk, 3, None, self.staff)  # numbering carries on, so no clashes
+        self.assertEqual(units[0].serial_no, f"RPI5-8GB-PO{po.pk}-{line.pk}-0003")
+        self.assertEqual(len({u.location_code for u in units}), 1)
 
 
 class PurchaseOrderTests(TestCase):

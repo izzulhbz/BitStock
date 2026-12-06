@@ -80,10 +80,11 @@ export const inventory = {
     request<StockUnit>("POST", `/stock-units/${encodeURIComponent(unitRef)}/adjust/`, { qty_change, reason }),
 };
 
+/** Only line_id and qty are needed: the API receives into the warehouse and numbers the batch or serials. */
 export interface ReceiveLine {
   line_id: number;
   qty: number;
-  location_code: string;
+  location_code?: string;
   batch_no?: string;
   serials?: string[];
 }

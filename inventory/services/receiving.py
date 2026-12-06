@@ -1,7 +1,9 @@
 """F3 Inbound receiving and putaway, plus moves between locations."""
 from datetime import date
 
+from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 
 from ..enums import MovementType, POStatus, TrackingMethod
 from ..errors import Conflict, DomainError
@@ -28,14 +30,13 @@ class ReceivingService:
         po_id: int,
         po_line_id: int,
         qty: int,
-        location_code: str,
+        location_code: str | None,
         user,
         batch_no: str | None = None,
         serials: list[str] | None = None,
         received_on: date | None = None,
         allow_over: bool = False,
     ) -> list[StockUnit]:
-        location_code = validate_location_code(location_code)
         with transaction.atomic():
             po = self._orders.get(po_id, for_update=True)
             if po.status not in (POStatus.SENT, POStatus.PARTIALLY_RECEIVED):
@@ -45,8 +46,16 @@ class ReceivingService:
                 raise DomainError(f"Line {po_line_id} does not belong to PO {po.pk}.", field="line_id")
             sku = self._stock.sku(line.sku.code, for_update=True)
             available_before = sku.available_qty()
+            # All stock is kept in the one warehouse unless a location is given.
+            location_code = validate_location_code(location_code or settings.INVENTORY_WAREHOUSE_LOCATION)
 
+            first_no = line.qty_received + 1
             line.receive(qty, allow_over)
+            if sku.tracking == TrackingMethod.BATCH and not (batch_no and str(batch_no).strip()) and not serials:
+                batch_no = f"PO{po.pk}-{timezone.localdate():%Y%m%d}"
+            elif sku.tracking == TrackingMethod.SERIAL and not serials:
+                # Warehouse-assigned unit numbers: one per item, unique per PO line.
+                serials = [f"{sku.code}-PO{po.pk}-{line.pk}-{n:04d}" for n in range(first_no, first_no + qty)]
             units = self._create_units(sku, qty, location_code, batch_no, serials, received_on)
             for unit in units:
                 self._log.append(

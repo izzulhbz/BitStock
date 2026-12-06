@@ -12,7 +12,11 @@ class ReceivingViews:
 
     @api()
     def receive(self, request, po_id: int):
-        """POST /api/purchase-orders/<po_id>/receive/ — receive one PO line into a location (FR-LR-02..04)."""
+        """POST /api/purchase-orders/<po_id>/receive/ — {line_id, qty} receives one PO line (FR-LR-02..04).
+
+        location_code, batch_no and serials are optional: by default the stock goes into the warehouse
+        (settings.INVENTORY_WAREHOUSE_LOCATION), batches are numbered PO<id>-<date> and serial items get
+        warehouse unit numbers."""
         data = body(request)
         allow_over = get_bool(data, "allow_over", False)
         if allow_over and not is_manager(request.user):
@@ -27,7 +31,7 @@ class ReceivingViews:
             po_id=po_id,
             po_line_id=get_int(data, "line_id"),
             qty=get_int(data, "qty", min_value=1),
-            location_code=get_str(data, "location_code"),
+            location_code=get_str(data, "location_code", required=False),  # default: the warehouse
             user=request.user,
             batch_no=get_str(data, "batch_no", required=False),
             serials=get_list(data, "serials", required=False),

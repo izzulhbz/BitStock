@@ -108,6 +108,9 @@ STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Inventory settings
+# BitStock keeps all stock in one warehouse, recorded under this one location code. The zone-aisle-
+# shelf-bin format is kept so separate bins can be brought back later without changing the data model.
+INVENTORY_WAREHOUSE_LOCATION = os.getenv("INVENTORY_WAREHOUSE_LOCATION", "WH-01-01-A")
 INVENTORY_SLOW_MOVING_DAYS = int(os.getenv("INVENTORY_SLOW_MOVING_DAYS", "90"))
 
 # Orders settings

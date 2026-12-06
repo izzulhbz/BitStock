@@ -1,5 +1,5 @@
 // Restocking (Inventory roles): pick a SKU, choose which supplier to buy from, raise a purchase
-// order, then follow it through approval, sending and receiving into a location.
+// order, then follow it through approval, sending and receiving into the warehouse.
 import { Fragment, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { inventory, restock } from "../../api/endpoints";
@@ -430,7 +430,7 @@ function PoLines({ po, receivable, onReceived }: { po: PurchaseOrder; receivable
             <th scope="col" className="num">Ordered</th>
             <th scope="col" className="num">Received</th>
             <th scope="col" className="num">To come</th>
-            <th scope="col">{receivable ? "Receive into stock" : ""}</th>
+            <th scope="col">{receivable ? "Receive into the warehouse" : ""}</th>
           </tr>
         </thead>
         <tbody>
@@ -450,40 +450,26 @@ function PoLines({ po, receivable, onReceived }: { po: PurchaseOrder; receivable
   );
 }
 
-const LOCATION = /^[A-Z]-\d{2}-\d{2}-[A-Z]$/;
-
+// Only the quantity is entered. The API puts the stock in the warehouse, numbers the batch from
+// the PO and date, and gives serial-tracked items warehouse unit numbers.
 function ReceiveForm({ po, line, onDone }: { po: PurchaseOrder; line: PurchaseOrderLine; onDone: () => void }) {
   const [qty, setQty] = useState(String(line.outstanding));
-  const [location, setLocation] = useState("");
-  const [batch, setBatch] = useState("");
-  const [serials, setSerials] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string }>();
-  const serial = line.tracking === "SERIAL";
   const id = `rcv-${line.line_id}`;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const amount = parseInt(qty, 10);
-    const where = location.trim().toUpperCase();
-    const list = serials.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
+    const amount = Number(qty.trim());
     let problem: string | undefined;
     if (!Number.isInteger(amount) || amount < 1) problem = "Enter how many arrived.";
-    else if (amount > line.outstanding) problem = `Only ${line.outstanding} are still to come.`;
-    else if (!LOCATION.test(where)) problem = "Location looks like A-03-02-B (zone-aisle-shelf-bin).";
-    else if (serial && list.length !== amount) problem = `Enter ${amount} serial number${amount === 1 ? "" : "s"}; you have ${list.length}.`;
-    else if (!serial && !batch.trim()) problem = "Enter the batch number from the delivery.";
+    else if (amount > line.outstanding) problem = `Only ${num(line.outstanding)} are still to come.`;
     if (problem) return setMessage({ ok: false, text: problem });
     setBusy(true);
     setMessage(undefined);
     try {
-      const units = await restock.receive(po.id, {
-        line_id: line.line_id,
-        qty: amount,
-        location_code: where,
-        ...(serial ? { serials: list } : { batch_no: batch.trim() }),
-      });
-      setMessage({ ok: true, text: `Received ${amount} into ${where} (${units.length} unit${units.length === 1 ? "" : "s"}).` });
+      await restock.receive(po.id, { line_id: line.line_id, qty: amount });
+      setMessage({ ok: true, text: `Received ${num(amount)} into the warehouse.` });
       onDone();
     } catch (err) {
       setMessage({ ok: false, text: errorText(err) });
@@ -494,21 +480,8 @@ function ReceiveForm({ po, line, onDone }: { po: PurchaseOrder; line: PurchaseOr
 
   return (
     <form className="adjust receive" onSubmit={submit} noValidate>
-      <label className="visually-hidden" htmlFor={`${id}-qty`}>Quantity received of {line.sku_code}</label>
-      <input id={`${id}-qty`} className="input mono" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} title="Quantity" />
-      <label className="visually-hidden" htmlFor={`${id}-loc`}>Location code</label>
-      <input id={`${id}-loc`} className="input mono loc" placeholder="A-03-02-B" value={location} onChange={(e) => setLocation(e.target.value)} />
-      {serial ? (
-        <>
-          <label className="visually-hidden" htmlFor={`${id}-ser`}>Serial numbers, one per line</label>
-          <textarea id={`${id}-ser`} className="input mono serials" rows={2} placeholder="Serial numbers" value={serials} onChange={(e) => setSerials(e.target.value)} />
-        </>
-      ) : (
-        <>
-          <label className="visually-hidden" htmlFor={`${id}-batch`}>Batch number</label>
-          <input id={`${id}-batch`} className="input mono loc" placeholder="Batch no." value={batch} onChange={(e) => setBatch(e.target.value)} />
-        </>
-      )}
+      <label className="visually-hidden" htmlFor={`${id}-qty`}>Quantity of {line.sku_code} that arrived</label>
+      <input id={`${id}-qty`} className="input mono" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} />
       <button type="submit" className="btn btn-sm" disabled={busy}>{busy ? "Saving" : "Receive"}</button>
       {message ? <span className={`small ${message.ok ? "stock-in" : "field-error"}`} role={message.ok ? "status" : "alert"}>{message.text}</span> : null}
     </form>

@@ -107,18 +107,18 @@ PRODUCTS = [
       ("KB-K2-BRN", {"switch": "Gateron Brown"}, 900, "129.00", BATCH, 8, 25)]),
 ]
 
-# Stocked through PO 4: code, unit cost from Apex, qty received, location, serial number prefix (None for batches)
+# Stocked through PO 4: code, unit cost from Apex, qty received, serial number prefix (None for batches)
 STOCKED_RANGE = [
-    ("RAM-VEN-32", "104.00", 20, "F-01-01-A", None),
-    ("RAM-VEN-64", "196.00", 10, "F-01-01-B", None),
-    ("CPU-R7-7800X3D", "462.00", 5, "F-01-02-A", "R77800"),
-    ("CPU-I5-14600K", "318.00", 5, "F-01-02-B", "I514600"),
-    ("GPU-RX7600-8G", "301.00", 4, "D-02-01-A", "MSRX76"),
-    ("SSD-990P-1TB", "142.00", 30, "F-02-01-A", None),
-    ("SSD-990P-2TB", "226.00", 15, "F-02-01-B", None),
-    ("PSU-RM850X", "151.00", 10, "G-01-01-A", None),
-    ("KB-K2-RED", "92.00", 25, "G-02-01-A", None),
-    ("KB-K2-BRN", "92.00", 25, "G-02-01-B", None),
+    ("RAM-VEN-32", "104.00", 20, None),
+    ("RAM-VEN-64", "196.00", 10, None),
+    ("CPU-R7-7800X3D", "462.00", 5, "R77800"),
+    ("CPU-I5-14600K", "318.00", 5, "I514600"),
+    ("GPU-RX7600-8G", "301.00", 4, "MSRX76"),
+    ("SSD-990P-1TB", "142.00", 30, None),
+    ("SSD-990P-2TB", "226.00", 15, None),
+    ("PSU-RM850X", "151.00", 10, None),
+    ("KB-K2-RED", "92.00", 25, None),
+    ("KB-K2-BRN", "92.00", 25, None),
 ]
 
 
@@ -169,11 +169,11 @@ class Command(BaseCommand):
         )
         restock.send_po(po1.pk)
         lines = {line.sku.code: line for line in po1.lines.all()}
-        receiving.receive(po1.pk, lines["PASTE-MX4-4G"].pk, 300, "A-01-01-A", staff, batch_no="MX4-2406", received_on=today - timedelta(days=200))
-        receiving.receive(po1.pk, lines["PASTE-MX4-4G"].pk, 200, "A-01-01-B", staff, batch_no="MX4-2410", received_on=today - timedelta(days=40))
-        receiving.receive(po1.pk, lines["USBC-1M-BLK"].pk, 200, "B-02-01-A", staff, batch_no="UC1-2410", received_on=today - timedelta(days=40))
+        receiving.receive(po1.pk, lines["PASTE-MX4-4G"].pk, 300, None, staff, batch_no="MX4-2406", received_on=today - timedelta(days=200))
+        receiving.receive(po1.pk, lines["PASTE-MX4-4G"].pk, 200, None, staff, batch_no="MX4-2410", received_on=today - timedelta(days=40))
+        receiving.receive(po1.pk, lines["USBC-1M-BLK"].pk, 200, None, staff, batch_no="UC1-2410", received_on=today - timedelta(days=40))
         receiving.receive(
-            po1.pk, lines["MON-DELL-27Q"].pk, 12, "C-01-03-A", staff,
+            po1.pk, lines["MON-DELL-27Q"].pk, 12, None, staff,
             serials=[f"DL27Q-{n:04d}" for n in range(1, 13)], received_on=today - timedelta(days=100),
         )
         PurchaseOrder.objects.filter(pk=po1.pk).update(
@@ -189,14 +189,14 @@ class Command(BaseCommand):
         restock.send_po(po2.pk)
         lines = {line.sku.code: line for line in po2.lines.all()}
         receiving.receive(
-            po2.pk, lines["GPU-4060TI-8G"].pk, 6, "D-01-01-A", staff,
+            po2.pk, lines["GPU-4060TI-8G"].pk, 6, None, staff,
             serials=[f"MS46T8-{n:04d}" for n in range(1, 7)], received_on=today - timedelta(days=20),
         )
         receiving.receive(
-            po2.pk, lines["GPU-4060TI-16G"].pk, 4, "D-01-01-B", staff,
+            po2.pk, lines["GPU-4060TI-16G"].pk, 4, None, staff,
             serials=[f"MS46T16-{n:04d}" for n in range(1, 5)], received_on=today - timedelta(days=20),
         )
-        receiving.receive(po2.pk, lines["MOUSE-MX3S-GRY"].pk, 60, "E-01-02-A", staff, batch_no="MX3S-2411", received_on=today - timedelta(days=10))
+        receiving.receive(po2.pk, lines["MOUSE-MX3S-GRY"].pk, 60, None, staff, batch_no="MX3S-2411", received_on=today - timedelta(days=10))
 
         # ---- PO 3: New untested supplier, still a draft that needs approval
         restock.create_po(horizon.pk, [{"sku_code": "USBC-2M-WHT", "qty": 100}], staff)
@@ -205,9 +205,9 @@ class Command(BaseCommand):
         po4 = restock.create_po(apex.pk, [{"sku_code": code, "qty": qty} for code, _, qty, *_ in STOCKED_RANGE], manager)
         restock.send_po(po4.pk)
         lines = {line.sku.code: line for line in po4.lines.all()}
-        for code, _, qty, location, serial_prefix in STOCKED_RANGE:
+        for code, _, qty, serial_prefix in STOCKED_RANGE:
             stock = {"serials": [f"{serial_prefix}-{n:04d}" for n in range(1, qty + 1)]} if serial_prefix else {"batch_no": f"{code}-2411"}
-            receiving.receive(po4.pk, lines[code].pk, qty, location, staff, received_on=today - timedelta(days=30), **stock)
+            receiving.receive(po4.pk, lines[code].pk, qty, None, staff, received_on=today - timedelta(days=30), **stock)
         PurchaseOrder.objects.filter(pk=po4.pk).update(
             sent_at=timezone.now() - timedelta(days=35), received_at=timezone.now() - timedelta(days=30)
         )

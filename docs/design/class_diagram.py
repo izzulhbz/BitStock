@@ -125,7 +125,7 @@ C('CatalogueService', 'Control', ['- products: ProductRepository'],
 C('StockService', 'Control', ['- stock: StockRepository'],
   ['+ summary(sku_code: str) StockSummary', '+ units_for(sku_code: str) list[StockUnit]', '+ quarantine(unit_ref, reason) None'])
 C('ReceivingService', 'Control', ['- orders: PurchaseOrderRepository', '- stock: StockRepository', '- log: MovementLog', '- events: StockEventPublisher'],
-  ['+ receive(po_line_id, qty, location_code, batch_no, serials) None', '+ move(unit_ref, to_location_code) None'])
+  ['+ receive(po_line_id, qty, location_code?, batch_no?, serials?) None', '+ move(unit_ref, to_location_code) None'])
 C('AdjustmentService', 'Control', ['- stock: StockRepository', '- log: MovementLog'],
   ['+ adjust(unit_ref, qty_change, reason, user) None', '+ start_count(location_code, user) CycleCount',
    '+ record(count_id, sku_code, counted_qty) None', '+ approve_count(count_id, manager) None'])

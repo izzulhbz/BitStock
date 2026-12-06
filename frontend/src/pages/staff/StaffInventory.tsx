@@ -204,7 +204,6 @@ function Units({ code, onChanged }: { code: string; onChanged: () => void }) {
         <span>Reserved <span className="mono">{num(summary.reserved)}</span></span>
         <span>Available <span className="mono">{num(summary.available)}</span></span>
         <span>Quarantined <span className="mono">{num(summary.quarantined)}</span></span>
-        <span>Locations <span className="mono">{summary.locations.map((l) => `${l.location_code} (${num(l.on_hand)})`).join(", ") || "—"}</span></span>
       </p>
       {units.length === 0 ? (
         <p className="small muted">No stock units on record.</p>
@@ -215,7 +214,6 @@ function Units({ code, onChanged }: { code: string; onChanged: () => void }) {
             <tr>
               <th scope="col">Unit</th>
               <th scope="col">Batch / serial</th>
-              <th scope="col">Location</th>
               <th scope="col">Received</th>
               <th scope="col">Status</th>
               <th scope="col" className="num">On hand</th>
@@ -228,7 +226,6 @@ function Units({ code, onChanged }: { code: string; onChanged: () => void }) {
               <tr key={u.unit_ref}>
                 <td className="mono small">{u.unit_ref}</td>
                 <td className="mono small">{u.serial_no ?? u.batch_no ?? "—"}</td>
-                <td className="mono small">{u.location_code}</td>
                 <td className="small">{date(u.received_on)}</td>
                 <td className="small">{u.status.charAt(0) + u.status.slice(1).toLowerCase().replace("_", " ")}</td>
                 <td className="num">{num(u.on_hand)}</td>
