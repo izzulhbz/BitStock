@@ -77,7 +77,8 @@
                 "{{baseUrl}}"
               ],
               "path": [
-                "me"
+                "me",
+                ""
               ]
             },
             "description": ""
@@ -94,7 +95,8 @@
                 "{{baseUrl}}"
               ],
               "path": [
-                "me"
+                "me",
+                ""
               ]
             },
             "description": "",
@@ -132,7 +134,8 @@
                 "{{baseUrl}}"
               ],
               "path": [
-                "products"
+                "products",
+                ""
               ],
               "query": [
                 {
@@ -168,7 +171,8 @@
                 "{{baseUrl}}"
               ],
               "path": [
-                "products"
+                "products",
+                ""
               ]
             },
             "description": "",
@@ -210,7 +214,8 @@
               ],
               "path": [
                 "products",
-                "{{productId}}"
+                "{{productId}}",
+                ""
               ]
             },
             "description": ""
@@ -233,7 +238,8 @@
               ],
               "path": [
                 "products",
-                "{{productId}}"
+                "{{productId}}",
+                ""
               ]
             },
             "description": "",
@@ -281,7 +287,8 @@
               "path": [
                 "products",
                 "{{productId}}",
-                "skus"
+                "skus",
+                ""
               ]
             },
             "description": "",
@@ -323,7 +330,8 @@
               ],
               "path": [
                 "skus",
-                "RES-10K"
+                "RES-10K",
+                ""
               ]
             },
             "description": ""
@@ -346,7 +354,8 @@
               ],
               "path": [
                 "skus",
-                "LCD-1602"
+                "LCD-1602",
+                ""
               ]
             },
             "description": "",
@@ -394,7 +403,8 @@
               "path": [
                 "skus",
                 "USBC-2M-WHT",
-                "deactivate"
+                "deactivate",
+                ""
               ]
             },
             "description": "",
@@ -442,7 +452,8 @@
               "path": [
                 "products",
                 "{{productId}}",
-                "deactivate"
+                "deactivate",
+                ""
               ]
             },
             "description": "",
@@ -491,7 +502,8 @@
               "path": [
                 "skus",
                 "RES-10K",
-                "stock"
+                "stock",
+                ""
               ]
             },
             "description": ""
@@ -510,7 +522,8 @@
               "path": [
                 "skus",
                 "RES-10K",
-                "movements"
+                "movements",
+                ""
               ],
               "query": [
                 {
@@ -540,7 +553,8 @@
               "path": [
                 "stock-units",
                 "{{unitRef}}",
-                "quarantine"
+                "quarantine",
+                ""
               ]
             },
             "description": "",
@@ -579,7 +593,8 @@
               "path": [
                 "purchase-orders",
                 "{{poId}}",
-                "receive"
+                "receive",
+                ""
               ]
             },
             "description": "line_id must be a number: replace {{lineId}} or set the variable. Serial SKUs send \"serials\": [...] instead of batch_no.",
@@ -612,7 +627,8 @@
               "path": [
                 "purchase-orders",
                 "{{poId}}",
-                "receive"
+                "receive",
+                ""
               ]
             },
             "description": "",
@@ -645,7 +661,8 @@
               "path": [
                 "purchase-orders",
                 "{{poId}}",
-                "receive"
+                "receive",
+                ""
               ]
             },
             "description": "",
@@ -693,7 +710,8 @@
               "path": [
                 "stock-units",
                 "{{unitRef}}",
-                "move"
+                "move",
+                ""
               ]
             },
             "description": "",
@@ -732,7 +750,8 @@
               "path": [
                 "stock-units",
                 "{{unitRef}}",
-                "adjust"
+                "adjust",
+                ""
               ]
             },
             "description": "",
@@ -763,7 +782,8 @@
                 "{{baseUrl}}"
               ],
               "path": [
-                "cycle-counts"
+                "cycle-counts",
+                ""
               ]
             },
             "description": "",
@@ -790,7 +810,8 @@
               ],
               "path": [
                 "cycle-counts",
-                "{{countId}}"
+                "{{countId}}",
+                ""
               ]
             },
             "description": ""
@@ -814,7 +835,8 @@
               "path": [
                 "cycle-counts",
                 "{{countId}}",
-                "lines"
+                "lines",
+                ""
               ]
             },
             "description": "",
@@ -847,7 +869,8 @@
               "path": [
                 "cycle-counts",
                 "{{countId}}",
-                "submit"
+                "submit",
+                ""
               ]
             },
             "description": "",
@@ -880,7 +903,8 @@
               "path": [
                 "cycle-counts",
                 "{{countId}}",
-                "approve"
+                "approve",
+                ""
               ]
             },
             "description": "",
@@ -927,7 +951,8 @@
                 "{{baseUrl}}"
               ],
               "path": [
-                "suppliers"
+                "suppliers",
+                ""
               ],
               "query": [
                 {
@@ -955,7 +980,8 @@
                 "{{baseUrl}}"
               ],
               "path": [
-                "suppliers"
+                "suppliers",
+                ""
               ]
             },
             "description": "",
@@ -997,7 +1023,8 @@
               ],
               "path": [
                 "suppliers",
-                "{{supplierId}}"
+                "{{supplierId}}",
+                ""
               ]
             },
             "description": ""
@@ -1020,7 +1047,8 @@
               ],
               "path": [
                 "suppliers",
-                "{{supplierId}}"
+                "{{supplierId}}",
+                ""
               ]
             },
             "description": "",
@@ -1068,7 +1096,8 @@
               "path": [
                 "suppliers",
                 "{{supplierId}}",
-                "skus"
+                "skus",
+                ""
               ]
             },
             "description": "",
@@ -1118,7 +1147,8 @@
                 "{{supplierId}}",
                 "skus",
                 "LCD-1602",
-                "preferred"
+                "preferred",
+                ""
               ]
             },
             "description": "",
@@ -1166,7 +1196,8 @@
               "path": [
                 "suppliers",
                 "{{supplierId}}",
-                "deactivate"
+                "deactivate",
+                ""
               ]
             },
             "description": "",
@@ -1214,7 +1245,8 @@
               ],
               "path": [
                 "purchase-orders",
-                "low-stock"
+                "low-stock",
+                ""
               ]
             },
             "description": ""
@@ -1231,7 +1263,8 @@
                 "{{baseUrl}}"
               ],
               "path": [
-                "purchase-orders"
+                "purchase-orders",
+                ""
               ],
               "query": [
                 {
@@ -1255,7 +1288,8 @@
               ],
               "path": [
                 "purchase-orders",
-                "{{poId}}"
+                "{{poId}}",
+                ""
               ]
             },
             "description": ""
@@ -1278,7 +1312,8 @@
               ],
               "path": [
                 "purchase-orders",
-                "suggest"
+                "suggest",
+                ""
               ]
             },
             "description": "",
@@ -1309,7 +1344,8 @@
                 "{{baseUrl}}"
               ],
               "path": [
-                "purchase-orders"
+                "purchase-orders",
+                ""
               ]
             },
             "description": "",
@@ -1342,7 +1378,8 @@
               "path": [
                 "purchase-orders",
                 "{{poId}}",
-                "approve"
+                "approve",
+                ""
               ]
             },
             "description": "",
@@ -1390,7 +1427,8 @@
               "path": [
                 "purchase-orders",
                 "{{poId}}",
-                "send"
+                "send",
+                ""
               ]
             },
             "description": "",
@@ -1423,7 +1461,8 @@
               "path": [
                 "purchase-orders",
                 "{{poId}}",
-                "cancel"
+                "cancel",
+                ""
               ]
             },
             "description": "",
@@ -1456,7 +1495,8 @@
               ],
               "path": [
                 "orders-sim",
-                "catalogue"
+                "catalogue",
+                ""
               ],
               "query": [
                 {
@@ -1481,7 +1521,8 @@
               "path": [
                 "orders-sim",
                 "catalogue",
-                "RPI5-4GB"
+                "RPI5-4GB",
+                ""
               ]
             },
             "description": ""
@@ -1500,7 +1541,8 @@
               "path": [
                 "orders-sim",
                 "available",
-                "RES-10K"
+                "RES-10K",
+                ""
               ]
             },
             "description": ""
@@ -1523,7 +1565,8 @@
               ],
               "path": [
                 "orders-sim",
-                "reservations"
+                "reservations",
+                ""
               ]
             },
             "description": "",
@@ -1557,7 +1600,8 @@
                 "orders-sim",
                 "reservations",
                 "ORD-5001-1",
-                "release"
+                "release",
+                ""
               ]
             },
             "description": "",
@@ -1591,7 +1635,8 @@
                 "orders-sim",
                 "reservations",
                 "ORD-5001-1",
-                "commit"
+                "commit",
+                ""
               ]
             },
             "description": "",
@@ -1625,7 +1670,8 @@
                 "orders-sim",
                 "returns",
                 "{{unitRef}}",
-                "restock"
+                "restock",
+                ""
               ]
             },
             "description": "",
@@ -1659,7 +1705,8 @@
                 "orders-sim",
                 "returns",
                 "{{unitRef}}",
-                "write-off"
+                "write-off",
+                ""
               ]
             },
             "description": "",
@@ -1686,7 +1733,8 @@
               ],
               "path": [
                 "orders-sim",
-                "events"
+                "events",
+                ""
               ]
             },
             "description": ""
@@ -1709,7 +1757,8 @@
                 "{{baseUrl}}"
               ],
               "path": [
-                "dashboard"
+                "dashboard",
+                ""
               ]
             },
             "description": "",
@@ -1742,7 +1791,8 @@
               ],
               "path": [
                 "reports",
-                "stock_levels"
+                "stock_levels",
+                ""
               ]
             },
             "description": "",
@@ -1775,7 +1825,8 @@
               ],
               "path": [
                 "reports",
-                "low_stock"
+                "low_stock",
+                ""
               ]
             },
             "description": "",
@@ -1808,7 +1859,8 @@
               ],
               "path": [
                 "reports",
-                "slow_moving"
+                "slow_moving",
+                ""
               ],
               "query": [
                 {
@@ -1847,7 +1899,8 @@
               ],
               "path": [
                 "reports",
-                "ageing"
+                "ageing",
+                ""
               ]
             },
             "description": "",
@@ -1880,7 +1933,8 @@
               ],
               "path": [
                 "reports",
-                "lead_times"
+                "lead_times",
+                ""
               ]
             },
             "description": "",
@@ -1914,7 +1968,8 @@
               "path": [
                 "reports",
                 "ageing",
-                "csv"
+                "csv",
+                ""
               ]
             },
             "description": "",

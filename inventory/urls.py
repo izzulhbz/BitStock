@@ -89,3 +89,8 @@ urlpatterns = [
     path("orders-sim/returns/<str:unit_ref>/write-off/", route(POST=orders_sim.write_off)),
     path("orders-sim/events/", route(GET=orders_sim.events)),
 ]
+
+# Accept every URL with or without the trailing slash. Answering directly (instead of
+# Django's redirect to the slashed URL) matters because clients such as Postman drop
+# the Authorization header when they follow a redirect.
+urlpatterns += [path(str(p.pattern).rstrip("/"), p.callback) for p in list(urlpatterns)]
