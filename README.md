@@ -58,7 +58,9 @@ GitHub Actions runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on ev
 - **Backend:** Python 3.13 with a MySQL 8 service. It runs `manage.py check`, checks that no migration is missing, then runs the full test suite.
 - **Frontend:** Node 22. It runs `npm ci` and `npm run build` (type-check plus Vite build).
 
-On `main`, the built store (`frontend/dist`) is uploaded as the `bitstock-web-<commit>` artifact and kept for 14 days, ready to deploy. CI uses its own throwaway database password and secret key, so it needs no repository secrets. A newer push cancels a run that is still going on the same branch.
+On `main`, once both pass, a third job, **Deploy**, connects to the EC2 server over SSH, pulls the new code and rebuilds the Docker stack, then checks `/api/health/`. It stays off until the `DEPLOY_HOST` repository variable is set. The built store (`frontend/dist`) is also kept as the `bitstock-web-<commit>` artifact for 14 days. The test jobs use their own throwaway database password and secret key. A newer push to a pull request cancels the run still going; runs on `main` queue instead, so a deploy is never stopped halfway.
+
+Production is one server running MySQL, the API (Gunicorn) and Nginx (the store and HTTPS) in Docker: see [docs/deploy.md](docs/deploy.md) for the setup.
 
 To match CI before pushing:
 

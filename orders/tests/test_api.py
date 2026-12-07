@@ -201,6 +201,22 @@ class RateLimitTests(TestCase):
         r = self.client.get("/api/orders/", REMOTE_ADDR="10.0.0.9", **basic(self.user, f.PASSWORD))
         self.assertEqual(r.status_code, 200)
 
+    def test_behind_the_proxy_each_visitor_is_counted_by_their_own_address(self):
+        def me_from(ip, username, password):
+            # every request reaches Django from the proxy's address; the visitor's is in X-Real-IP
+            return self.client.get("/api/orders/", REMOTE_ADDR="172.18.0.5", HTTP_X_REAL_IP=ip,
+                                   **basic(username, password))
+        with override_settings(BEHIND_PROXY=True):
+            for n in range(6):
+                me_from("203.0.113.7", f"nobody{n}@example.com", "guess")
+            self.assertEqual(me_from("203.0.113.7", self.user, f.PASSWORD).status_code, 429)
+            self.assertEqual(me_from("198.51.100.20", self.user, f.PASSWORD).status_code, 200)
+        # without a proxy in front, the header is ignored: anyone could send it
+        cache.clear()
+        for n in range(6):
+            me_from("203.0.113.7", f"nobody{n}@example.com", "guess")
+        self.assertEqual(me_from("198.51.100.20", self.user, f.PASSWORD).status_code, 429)
+
     def test_registrations_are_limited_per_address(self):
         def register(n):
             return self.client.post("/api/customers/register/", {

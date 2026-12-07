@@ -21,7 +21,13 @@ class RateLimited(DomainError):
 
 
 def client_ip(request: HttpRequest) -> str:
-    # REMOTE_ADDR only: X-Forwarded-For can be set by anyone unless a trusted proxy rewrites it.
+    # Behind the production Nginx, REMOTE_ADDR is Nginx itself. Nginx passes the visitor's address in
+    # X-Real-IP and overwrites any value the visitor sent, so the header is trusted only when
+    # settings.BEHIND_PROXY says the app is reachable through that proxy alone.
+    if getattr(settings, "BEHIND_PROXY", False):
+        real_ip = request.META.get("HTTP_X_REAL_IP", "").strip()
+        if real_ip:
+            return real_ip
     return request.META.get("REMOTE_ADDR") or "unknown"
 
 

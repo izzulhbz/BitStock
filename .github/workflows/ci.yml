@@ -1,5 +1,6 @@
 # CI: test the Django backend against MySQL 8 and build the React store, on every push and pull request.
-# CD: on main, the built store (frontend/dist) is kept as a downloadable artifact for deployment.
+# CD: on main, once both pass, deploy to the EC2 server over SSH (see docs/deploy.md), and keep the
+# built store (frontend/dist) as a downloadable artifact.
 name: CI
 
 on:
@@ -9,10 +10,11 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# A newer push to the same branch or PR cancels the run still going.
+# A newer push to a pull request cancels the run still going. Runs on main are never cancelled, so a
+# deploy is never stopped halfway; they queue instead.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -102,3 +104,45 @@ jobs:
           name: bitstock-web-${{ github.sha }}
           path: frontend/dist
           retention-days: 14
+
+  deploy:
+    name: Deploy to EC2
+    needs: [backend, frontend]
+    # Only for pushes to main, and only once the server is set up: DEPLOY_HOST is a repository
+    # variable (Settings > Secrets and variables > Actions > Variables).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.DEPLOY_URL }}
+
+    steps:
+      - name: Set up the SSH key
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Pull the new code and rebuild the stack
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER || 'ubuntu' }}
+        run: |
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' <<'SCRIPT'
+          set -euo pipefail
+          cd ~/BitStock
+          git pull --ff-only
+          docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+          docker image prune -f
+          SCRIPT
+
+      - name: Check the site is up
+        if: vars.DEPLOY_URL != ''
+        env:
+          DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+        run: curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors "$DEPLOY_URL/api/health/"

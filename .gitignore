@@ -6,4 +6,5 @@ db.sqlite3
 /staticfiles/
 .idea/
 .vscode/
-.claude/
+.claude/*
+backup-*.sql

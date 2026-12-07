@@ -1,0 +1,13 @@
+# Before the certificate: the whole site over HTTP. ${DOMAIN} is filled in when the container starts.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ${DOMAIN};
+
+    # Let's Encrypt checks this path to prove the domain is ours.
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    include /etc/nginx/snippets/app.conf;
+}
