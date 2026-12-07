@@ -231,7 +231,6 @@ legend { padding: 0; font-family: var(--font-head); font-weight: 700; font-size:
 .pdp-info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); align-content: start; }
 .pdp-title { font-size: clamp(28px, 3vw, 40px); line-height: 1.05; }
 .pdp-variant { font-size: 18px; font-weight: 500; margin-top: var(--s1); }
-.pdp-badges:empty { display: none; }
 .pdp-stock { padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .pdp-price { display: flex; align-items: baseline; gap: var(--s1); }
 

@@ -7,8 +7,8 @@ import { ImagePlaceholder, imageUrl } from "../components/Media";
 import { ProductCard } from "../components/ProductCard";
 import { QtyStepper } from "../components/QtyStepper";
 import { SpecTable } from "../components/SpecTable";
-import { Badge, StockStatus } from "../components/Status";
-import { HANDLING_LABEL, formatSpec, variantText, warrantyText } from "../lib/catalogue";
+import { StockStatus } from "../components/Status";
+import { formatSpec, variantText, warrantyText } from "../lib/catalogue";
 import { grams, money, num } from "../lib/format";
 import { useApi } from "../lib/useApi";
 import { useCart } from "../state/cart";
@@ -104,9 +104,6 @@ export default function ProductDetail() {
             {variant ? <p className="pdp-variant">{variant}</p> : null}
             <p className="sku-code">SKU: <span className="mono">{item.code}</span></p>
           </div>
-          <div className="pdp-badges">
-            {item.category !== "STANDARD" ? <Badge>{HANDLING_LABEL[item.category]}</Badge> : null}
-          </div>
 
           <div className="pdp-stock">
             <StockStatus available={item.available} extra={item.available > 0 ? "Ships today if paid by 2pm" : undefined} />
@@ -166,7 +163,6 @@ export default function ProductDetail() {
                 ["Unit weight", grams(item.unit_weight_g)],
               ]} />
               <SpecTable caption="Shipping" rows={[
-                ["Handling class", HANDLING_LABEL[item.category]],
                 ["Available now", num(item.available)],
                 ["Unit price", `${money(item.unit_price)} excl. GST`],
               ]} />

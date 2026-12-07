@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { shop } from "../api/endpoints";
-import type { CatalogueItem, HandlingCategory } from "../api/types";
+import type { CatalogueItem } from "../api/types";
 import { AddToCartButton } from "../components/AddToCart";
 import { EmptyState, ErrorState, GridSkeleton, TableSkeleton } from "../components/Feedback";
 import { FilterIcon, GridIcon, ListIcon, SortIcon } from "../components/Icons";
@@ -11,7 +11,7 @@ import { Sheet } from "../components/Overlay";
 import { ItemName } from "../components/ItemName";
 import { ProductCard } from "../components/ProductCard";
 import { StockStatus } from "../components/Status";
-import { ALL_PRODUCTS, CLEARANCE, HANDLING_LABEL, applyFacets, inType, readFacets, specOptions, stockState, type Facets } from "../lib/catalogue";
+import { ALL_PRODUCTS, CLEARANCE, applyFacets, inType, readFacets, specOptions, stockState, type Facets } from "../lib/catalogue";
 import { grams, money, num } from "../lib/format";
 import { useApi } from "../lib/useApi";
 import { useCatalogue } from "../state/catalogue";
@@ -28,7 +28,6 @@ const SORTS: { value: string; label: string }[] = [
   { value: "name-asc", label: "Name, A to Z" },
 ];
 
-const HANDLING: HandlingCategory[] = ["STANDARD", "FRAGILE", "BATTERY"];
 
 /** /c/<type slug> lists that type and every type below it; /c/all and /c/clearance are fixed pages. */
 export function CategoryPage() {
@@ -91,7 +90,6 @@ function Results({ title, crumbs = [], typeSlug, clearance = false, query, items
   const sort = params.get("sort") ?? "match";
   const inStock = params.get("instock") === "1";
   const lowOnly = params.get("stock") === "low";
-  const handling = (params.get("handling")?.split(",").filter(Boolean) ?? []) as HandlingCategory[];
   const min = params.get("min") ?? "";
   const max = params.get("max") ?? "";
   const facets = readFacets(params);
@@ -112,7 +110,6 @@ function Results({ title, crumbs = [], typeSlug, clearance = false, query, items
     const list = applyFacets(items, facets).filter((i) => {
       if (inStock && i.available <= 0) return false;
       if (lowOnly && stockState(i.available) !== "low") return false;
-      if (handling.length && !handling.includes(i.category)) return false;
       const price = Number(i.unit_price);
       return price >= lo && price <= hi;
     });
@@ -126,15 +123,15 @@ function Results({ title, crumbs = [], typeSlug, clearance = false, query, items
       const vb = value(b);
       return (typeof va === "number" ? va - (vb as number) : va.localeCompare(vb as string)) * sign;
     });
-    // facets and handling are rebuilt from the URL on every render, so the URL text stands in for them.
-  }, [items, inStock, lowOnly, handling.join(), min, max, sort, params.toString()]);
+    // facets are rebuilt from the URL on every render, so the URL text stands in for them.
+  }, [items, inStock, lowOnly, min, max, sort, params.toString()]);
 
-  const activeFilters = Number(inStock) + Number(lowOnly) + handling.length + Number(!!min) + Number(!!max)
+  const activeFilters = Number(inStock) + Number(lowOnly) + Number(!!min) + Number(!!max)
     + facets.brands.length + Object.values(facets.specs).reduce((n, v) => n + v.length, 0);
   const clearFilters = () => {
     const next = new URLSearchParams(params);
     for (const key of [...next.keys()]) {
-      if (["instock", "stock", "handling", "min", "max", "brand"].includes(key) || key.startsWith("spec.")) next.delete(key);
+      if (["instock", "stock", "min", "max", "brand"].includes(key) || key.startsWith("spec.")) next.delete(key);
     }
     setParams(next, { replace: true });
   };
@@ -145,7 +142,6 @@ function Results({ title, crumbs = [], typeSlug, clearance = false, query, items
       facets={facets}
       inStock={inStock}
       lowOnly={lowOnly}
-      handling={handling}
       min={min}
       max={max}
       items={items}
@@ -245,19 +241,17 @@ function Results({ title, crumbs = [], typeSlug, clearance = false, query, items
   );
 }
 
-function Filters({ typeSlug, facets, inStock, lowOnly, handling, min, max, items, update }: {
+function Filters({ typeSlug, facets, inStock, lowOnly, min, max, items, update }: {
   typeSlug?: string;
   facets: Facets;
   inStock: boolean;
   lowOnly: boolean;
-  handling: HandlingCategory[];
   min: string;
   max: string;
   items: CatalogueItem[] | undefined;
   update: (changes: Record<string, string | null>) => void;
 }) {
   const { taxonomy, items: everything } = useCatalogue();
-  const count = (c: HandlingCategory) => items?.filter((i) => i.category === c).length ?? 0;
 
   // Range: the top-level type this page sits under, and the types below it.
   const root = typeSlug ? taxonomy.path(typeSlug)[0] : undefined;
@@ -341,22 +335,6 @@ function Filters({ typeSlug, facets, inStock, lowOnly, handling, min, max, items
         </label>
       </fieldset>
       <fieldset>
-        <legend>Handling</legend>
-        {HANDLING.map((c) => (
-          <label className="check" key={c}>
-            <input
-              type="checkbox"
-              checked={handling.includes(c)}
-              onChange={(e) => {
-                const next = e.target.checked ? [...handling, c] : handling.filter((h) => h !== c);
-                update({ handling: next.join(",") || null });
-              }}
-            />
-            <span>{HANDLING_LABEL[c]} <span className="muted mono small">({count(c)})</span></span>
-          </label>
-        ))}
-      </fieldset>
-      <fieldset>
         <legend>Unit price (S$)</legend>
         <div className="price-range">
           <label>
@@ -394,7 +372,6 @@ function PartsTable({ items, sort, onSort }: { items: CatalogueItem[]; sort: str
         <thead>
           <tr>
             {head("name", "Product")}
-            <th scope="col">Handling</th>
             {head("weight", "Weight", true)}
             {head("stock", "Stock")}
             {head("price", "Unit price", true)}
@@ -405,7 +382,6 @@ function PartsTable({ items, sort, onSort }: { items: CatalogueItem[]; sort: str
           {items.map((item) => (
             <tr key={item.code}>
               <td><ItemName code={item.code} name={item.name} href={`/p/${encodeURIComponent(item.code)}`} /></td>
-              <td className="small">{HANDLING_LABEL[item.category]}</td>
               <td className="num">{grams(item.unit_weight_g)}</td>
               <td><StockStatus available={item.available} /></td>
               <td className="num" style={{ fontWeight: 600 }}>{money(item.unit_price)}</td>

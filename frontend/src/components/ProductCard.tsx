@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { CatalogueItem } from "../api/types";
-import { HANDLING_LABEL, cardSpecs, formatSpec, variantText, warrantyText } from "../lib/catalogue";
+import { cardSpecs, formatSpec, variantText, warrantyText } from "../lib/catalogue";
 import { grams, money } from "../lib/format";
 import { useCatalogue } from "../state/catalogue";
 import { AddToCartButton } from "./AddToCart";
@@ -26,8 +26,6 @@ export function ProductCard({ item }: { item: CatalogueItem }) {
         </Link>
         <div className="card-badges">
           {item.available <= 0 ? <Badge tone="muted">Sold out</Badge> : null}
-          {item.category === "BATTERY" ? <Badge>Road only</Badge> : null}
-          {item.category === "FRAGILE" ? <Badge>Fragile</Badge> : null}
         </div>
         <button type="button" className="btn btn-sm quick-view" onClick={() => setQuick(true)}>
           Quick view
@@ -82,7 +80,6 @@ function QuickView({ item, open, onClose }: { item: CatalogueItem; open: boolean
               ...specRows,
               ["Warranty", warrantyText(item.warranty_months)],
               ["Unit weight", grams(item.unit_weight_g)],
-              ["Handling", HANDLING_LABEL[item.category]],
             ]}
           />
           <div className="buy-row">

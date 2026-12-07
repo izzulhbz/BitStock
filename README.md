@@ -25,7 +25,7 @@ docker compose up -d                      # MySQL 8 on port 3307
 
 The API is at `http://127.0.0.1:8000/api/`. The Django admin is at `/admin/` (log in as `manager` or `ops`).
 
-Run the tests (82 tests, run against MySQL):
+Run the tests (run against MySQL):
 
 ```powershell
 .venv\Scripts\python manage.py test inventory orders
@@ -50,6 +50,23 @@ Set `API_URL` to point the proxy at another API. Customers sign in with their em
 | `src/components/` | shared UI: header, mega menu, footer, product card, stock status, qty stepper, overlays |
 | `src/pages/` | one file per page; `pages/staff/` for staff views |
 | `src/lib/` | formatting, navigation keywords and display rules |
+
+## CI/CD
+
+GitHub Actions runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on every push and pull request to `main`. You can also start it by hand from the Actions tab. It has two jobs, which run in parallel:
+
+- **Backend:** Python 3.13 with a MySQL 8 service. It runs `manage.py check`, checks that no migration is missing, then runs the full test suite.
+- **Frontend:** Node 22. It runs `npm ci` and `npm run build` (type-check plus Vite build).
+
+On `main`, the built store (`frontend/dist`) is uploaded as the `bitstock-web-<commit>` artifact and kept for 14 days, ready to deploy. CI uses its own throwaway database password and secret key, so it needs no repository secrets. A newer push cancels a run that is still going on the same branch.
+
+To match CI before pushing:
+
+```powershell
+.venv\Scripts\python manage.py makemigrations --check --dry-run
+.venv\Scripts\python manage.py test --noinput
+npm --prefix frontend run build
+```
 
 ## Demo users
 
