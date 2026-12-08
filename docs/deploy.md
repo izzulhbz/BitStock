@@ -14,7 +14,7 @@ After the one-time setup below, every push to `main` that passes CI is deployed 
 
 ## 1. One-time server setup
 
-These steps assume Ubuntu 24.04 with Docker and git already installed, ports 22, 80 and 443 open in
+These steps assume Ubuntu 24.04 or 26.04 with Docker and git already installed, ports 22, 80 and 443 open in
 the security group, and your domain's A record pointing at the server's Elastic IP.
 
 ### Get the code
