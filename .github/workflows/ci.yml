@@ -60,8 +60,21 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
 
+      # The runner image usually ships these already. Install only what is missing: upgrading them
+      # also upgrades the preinstalled mysql-server, whose setup script fails on the runner.
       - name: Install MySQL client headers (for mysqlclient)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmysqlclient-dev pkg-config
+        run: |
+          missing=""
+          for pkg in libmysqlclient-dev pkg-config; do
+            dpkg -s "$pkg" >/dev/null 2>&1 || missing="$missing $pkg"
+          done
+          if [ -n "$missing" ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends $missing
+          else
+            echo "MySQL client headers already installed"
+          fi
+          pkg-config --modversion mysqlclient
 
       - name: Install dependencies
         run: pip install -r requirements.txt
