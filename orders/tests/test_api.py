@@ -62,6 +62,22 @@ class OrdersApiTests(TestCase):
         r = self.post(f"/api/orders/{order['order_no']}/cancel", {}, auth)  # no trailing slash works too
         self.assertEqual(r.json()["order"]["status"], "CANCELLED")
 
+    def test_staff_see_an_orders_pick_lines_and_customers_do_not(self):
+        me, auth = self.register("dave@example.com")
+        self.post("/api/shop/basket/lines/", {"sku_code": "RES", "qty": 3}, auth)
+        order = self.post("/api/shop/checkout/", {"delivery_method": "ONE_WEEK",
+                                                  "address_id": me["addresses"][0]["id"]}, auth).json()
+        url = f"/api/orders/{order['order_no']}/"
+        self.assertEqual(self.client.get(url, **self.wh).json()["pick_lines"], [])
+
+        r = self.post("/api/pick-lists/", {"order_nos": [order["order_no"]]}, self.wh)
+        self.assertEqual(r.status_code, 201, r.content)
+        staff_view = self.client.get(url, **self.wh).json()
+        [pick] = staff_view["pick_lines"]
+        self.assertEqual((pick["location_code"], pick["qty_to_pick"], pick["qty_picked"]), ("A-01-01-A", 3, 0))
+        self.assertEqual(staff_view["lines"][0]["unit_weight_g"], 1)
+        self.assertNotIn("pick_lines", self.client.get(url, **auth).json())
+
     def test_declined_card_is_402_and_shortfall_is_409(self):
         me, auth = self.register("carol@example.com")
         address_id = me["addresses"][0]["id"]

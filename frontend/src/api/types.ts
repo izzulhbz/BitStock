@@ -119,6 +119,7 @@ export interface OrderLine {
   sku_name: string;
   category: HandlingCategory;
   unit_price: Money;
+  unit_weight_g: number;
   qty: number;
   line_total: Money;
   status: LineStatus;
@@ -140,11 +141,25 @@ export interface Refund {
   issued_at: string | null;
 }
 
+export type ParcelStatus =
+  | "PACKED"
+  | "BOOKED"
+  | "DESPATCHED"
+  | "IN_TRANSIT"
+  | "OUT_FOR_DELIVERY"
+  | "DELIVERED"
+  | "FAILED";
+
+/** The statuses a courier's tracking feed can report (POST /api/tracking/). */
+export type TrackingStatus = "IN_TRANSIT" | "OUT_FOR_DELIVERY" | "DELIVERED" | "FAILED";
+
+export type ParcelSize = "S" | "M" | "L";
+
 export interface Parcel {
   id: number;
-  status: string;
+  status: ParcelStatus;
   weight_g: number;
-  size: "S" | "M" | "L";
+  size: ParcelSize;
   lines: number[];
   handling_labels: string[];
   courier: string | null;
@@ -184,6 +199,39 @@ export interface OrderSummary {
   lines: OrderLine[];
 }
 
+/** One unit (or batch quantity) to fetch from a shelf for an order line. */
+export interface PickLine {
+  id: number;
+  order_no: string;
+  line_no: number;
+  sku_code: string;
+  sku_name: string;
+  location_code: string;
+  unit_ref: string;
+  /** Set for serialised stock: the serial allocated to this line, to be scanned when picked. */
+  serial_no: string | null;
+  qty_to_pick: number;
+  qty_picked: number;
+  short_reason: string | null;
+  put_back: "PENDING" | "DONE" | null;
+}
+
+export interface PickList {
+  id: number;
+  created_by: string;
+  created_at: string;
+  is_done: boolean;
+  lines: PickLine[];
+}
+
+/** GET /api/parcels/<id>/couriers/: couriers that can take the parcel, cheapest first. */
+export interface CourierOption {
+  code: string;
+  name: string;
+  charge: Money;
+  is_default: boolean;
+}
+
 /** GET /api/orders/<order_no>/ and checkout responses */
 export interface OrderDetail extends OrderSummary {
   payment: { gateway_ref: string; amount: Money; refunded: Money; refunds: Refund[] } | null;
@@ -191,6 +239,8 @@ export interface OrderDetail extends OrderSummary {
   returns: string[];
   placed_by: string | null;
   history: HistoryEntry[];
+  /** Staff only. */
+  pick_lines?: PickLine[];
 }
 
 export interface CancelResult {

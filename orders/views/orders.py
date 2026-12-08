@@ -23,7 +23,11 @@ class OrderViews:
 
     @api(*ANYONE)
     def detail(self, request, order_no: str):
-        return ok(s.order(self.orders.get(order_no, request.user), detail=True))
+        order = self.orders.get(order_no, request.user)
+        data = s.order(order, detail=True)
+        if is_staff_user(request.user):
+            data["pick_lines"] = s.order_pick_lines(order)  # shelf locations and unit refs are for staff only
+        return ok(data)
 
     @api(*ANYONE)
     def cancel(self, request, order_no: str):

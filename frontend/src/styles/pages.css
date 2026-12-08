@@ -408,6 +408,18 @@ legend { padding: 0; font-family: var(--font-head); font-weight: 700; font-size:
 .muted-link { color: var(--text-2); text-decoration: underline; text-underline-offset: 3px; }
 .muted-link:hover { color: var(--text); }
 
+/* staff: warehouse work on an order */
+.fulfil { display: grid; gap: var(--s3); margin: var(--s4) 0 var(--s6); padding: var(--s3); background: var(--surface); border-top: 1px solid var(--text); }
+.fulfil .h-small { margin: 0; }
+.fulfil-step { display: grid; gap: var(--s2); padding-top: var(--s2); border-top: 1px solid var(--border); }
+.fulfil-head { display: flex; flex-wrap: wrap; gap: 4px var(--s2); align-items: baseline; justify-content: space-between; }
+.fulfil-head h3 { font-size: 15px; }
+.fulfil-row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.fulfil-row > p { flex: 1 1 280px; margin: 0; }
+.fulfil-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fulfil-list li { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; justify-content: space-between; }
+.fulfil .table { background: var(--bg); }
+
 /* staff: restock */
 .restock-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); align-items: start; }
 @media (min-width: 1024px) { .restock-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }

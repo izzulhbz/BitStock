@@ -62,6 +62,7 @@ def order_line(line: OrderLine) -> dict:
         "sku_name": line.sku_name,
         "category": line.category,
         "unit_price": line.unit_price,
+        "unit_weight_g": line.unit_weight_g,
         "qty": line.qty,
         "line_total": line.line_total(),
         "status": line.status,
@@ -126,6 +127,12 @@ def pick_line(p: PickLine) -> dict:
         "short_reason": p.short_reason or None,
         "put_back": p.put_back or None,
     }
+
+
+def order_pick_lines(o: Order) -> list[dict]:
+    """Staff only: every pick line raised for the order, in walk order (shelf location first)."""
+    picks = [p for line in o.lines.all() for p in line.pick_lines.all()]
+    return [pick_line(p) for p in sorted(picks, key=lambda p: (p.location_code, p.order_line.line_no, p.pk))]
 
 
 def pick_list(pl: PickList) -> dict:

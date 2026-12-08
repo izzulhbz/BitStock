@@ -41,7 +41,7 @@ npm --prefix frontend run dev            # http://localhost:5173, proxies /api t
 npm --prefix frontend run build          # type-check and production build
 ```
 
-Set `API_URL` to point the proxy at another API. Customers sign in with their email. Warehouse staff (`staff`, `manager`) get the stock table at `/staff/inventory`. Checkout uses the test payment gateway, so pick "Test card, declined" to try a declined payment.
+Set `API_URL` to point the proxy at another API. Customers sign in with their email. Warehouse staff (`staff`, `manager`) get the stock table at `/staff/inventory`. On a staff order page (`/staff/orders/<order_no>`), Warehouse Staff and Operations Managers pick, pack, book a courier and hand the parcel over; the courier's tracking updates are simulated with buttons there. Checkout uses the test payment gateway, so pick "Test card, declined" to try a declined payment.
 
 | Folder | Holds |
 |---|---|

@@ -5,12 +5,17 @@ import type {
   Address,
   CancelResult,
   CatalogueItem,
+  CourierOption,
   Customer,
   DeliveryMethod,
   InventoryMe,
   OrderDetail,
   OrderStatus,
   OrderSummary,
+  Parcel,
+  ParcelSize,
+  PickLine,
+  PickList,
   POStatus,
   ProductType,
   PurchaseOrder,
@@ -23,6 +28,7 @@ import type {
   SupplierFields,
   SupplierLink,
   SupplierOption,
+  TrackingStatus,
 } from "./types";
 
 type Signal = AbortSignal | undefined;
@@ -68,6 +74,24 @@ export const orders = {
   cancel: (orderNo: string) => request<CancelResult>("POST", `/orders/${encodeURIComponent(orderNo)}/cancel/`, {}),
   cancelLine: (orderNo: string, lineNo: number) =>
     request<CancelResult>("POST", `/orders/${encodeURIComponent(orderNo)}/lines/${lineNo}/cancel/`, {}),
+};
+
+/** Warehouse work on an order: pick, pack, book a courier, hand over. Warehouse Staff or Operations Manager. */
+export const fulfilment = {
+  pickQueue: (signal?: Signal) => request<OrderSummary[]>("GET", "/pick-queue/", undefined, signal),
+  createPickList: (order_nos: string[]) => request<PickList>("POST", "/pick-lists/", { order_nos }),
+  confirmPick: (id: number, qty: number, serial_no?: string) =>
+    request<PickLine>("POST", `/pick-lines/${id}/confirm/`, serial_no ? { qty, serial_no } : { qty }),
+  reportShort: (id: number, reason: string) => request<unknown>("POST", `/pick-lines/${id}/short/`, { reason }),
+  confirmPutBack: (id: number) => request<PickLine>("POST", `/pick-lines/${id}/put-back/`, {}),
+  pack: (orderNo: string, line_nos: number[], weight_g: number, size: ParcelSize) =>
+    request<Parcel>("POST", `/orders/${encodeURIComponent(orderNo)}/parcels/`, { line_nos, weight_g, size }),
+  couriersFor: (parcelId: number, signal?: Signal) =>
+    request<CourierOption[]>("GET", `/parcels/${parcelId}/couriers/`, undefined, signal),
+  book: (parcelId: number, courier_code: string) => request<Parcel>("POST", `/parcels/${parcelId}/book/`, { courier_code }),
+  collected: (parcelId: number) => request<Parcel>("POST", `/parcels/${parcelId}/collected/`, {}),
+  /** Stands in for the courier's tracking feed. */
+  tracking: (tracking_no: string, status: TrackingStatus) => request<Parcel>("POST", "/tracking/", { tracking_no, status }),
 };
 
 export const inventory = {

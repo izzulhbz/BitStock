@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
-import { orders } from "../../api/endpoints";
+import { fulfilment, orders } from "../../api/endpoints";
 import type { OrderStatus, OrderSummary } from "../../api/types";
 import { EmptyState, ErrorState, Skeleton, TableSkeleton } from "../../components/Feedback";
 import { SortIcon } from "../../components/Icons";
@@ -11,6 +11,7 @@ import { DELIVERY_LABEL, orderStatus } from "../../lib/catalogue";
 import { date, dateTime, money, num } from "../../lib/format";
 import { useApi } from "../../lib/useApi";
 import { OrderLines, OrderTotals, StatusTrack, historyText } from "../Orders";
+import { FulfilmentPanel } from "./Fulfilment";
 
 // Staff see the exact stage, not the customer's grouped "Processing".
 const STAGE: Record<OrderStatus, string> = {
@@ -193,6 +194,8 @@ export function StaffOrderDetail() {
   const { orderNo = "" } = useParams();
   const result = useApi((signal) => orders.get(orderNo, signal), [orderNo]);
   const order = result.data;
+  // Only Warehouse Staff and Operations Managers may pick, pack and ship: ask the API rather than guess from roles.
+  const warehouse = useApi((signal) => fulfilment.pickQueue(signal), []);
 
   return (
     <>
@@ -222,6 +225,8 @@ export function StaffOrderDetail() {
           </div>
 
           <StatusTrack status={order.status} />
+
+          {warehouse.data ? <FulfilmentPanel order={order} onChange={result.reload} /> : null}
 
           <div className="order-grid">
             <section aria-labelledby="lines-title">
