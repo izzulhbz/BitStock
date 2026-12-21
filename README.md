@@ -7,6 +7,8 @@ Warehouse fulfilment backend for BitStock, a computer parts and peripherals shop
 
 Orders reaches stock only through the contracts in `contracts/`. It never uses Inventory's tables.
 
+An [MCP server](#mcp-server-for-ai-clients) offers both modules to AI clients as tools. The [staff assistant](#staff-assistant) uses those tools inside the app.
+
 One [class diagram](docs/design/class-diagram.png) shows both modules, with the contracts between them. To edit it, open [class-diagram.drawio](docs/design/class-diagram.drawio) in draw.io. To redraw it after a model change, run `python docs/design/class_diagram.py docs/design`.
 
 ## Run it
@@ -28,7 +30,7 @@ The API is at `http://127.0.0.1:8000/api/`. The Django admin is at `/admin/` (lo
 Run the tests (run against MySQL):
 
 ```powershell
-.venv\Scripts\python manage.py test inventory orders
+.venv\Scripts\python manage.py test
 ```
 
 ## Web store (frontend)
@@ -50,6 +52,61 @@ Set `API_URL` to point the proxy at another API. Customers sign in with their em
 | `src/components/` | shared UI: header, mega menu, footer, product card, stock status, qty stepper, overlays |
 | `src/pages/` | one file per page; `pages/staff/` for staff views |
 | `src/lib/` | formatting, navigation keywords and display rules |
+
+## MCP server (for AI clients)
+
+`mcp_server/` lets an AI client that speaks the [Model Context Protocol](https://modelcontextprotocol.io) look up products, stock and orders, and draft purchase orders. It is a boundary like the JSON views: it calls the same services, so the same business rules apply.
+
+| Tool | Does | Roles |
+|---|---|---|
+| `search_catalogue` | Products on sale, with price, specs and availability | any staff |
+| `get_stock` | On hand, reserved, available and quarantined for one SKU | Inventory Manager, Warehouse Staff |
+| `list_low_stock` | SKUs to reorder, and what is already on order | Inventory Manager, Warehouse Staff |
+| `get_supplier_options` | Who sells a SKU, with cost, lead time and the recommended supplier | Inventory Manager, Warehouse Staff |
+| `list_purchase_orders` | Purchase orders, optionally by status | Inventory Manager, Warehouse Staff |
+| `draft_purchase_order` | Creates a **draft**; the only tool that writes | Inventory Manager, Warehouse Staff |
+| `list_orders` | Customer orders, newest first, optionally by status | any staff |
+| `get_order_progress` | One order's status, lines and parcels | any staff |
+| `list_late_orders` | Open orders past their promised date | Operations Manager |
+
+- **A person stays in charge.** There is no tool to approve, send or cancel a purchase order. That is done on the Restock page.
+- **It acts as one staff user**, named with `--user`. Their roles decide which tools are offered, and are checked again on every call.
+- **No customer names, contact details or addresses** are returned.
+- **It runs on this computer only**, over stdin and stdout. There is no password, because whoever starts it can already read the database settings in `.env`. Serving it over the network would need token sign-in first.
+
+To add it to Claude Code, for example (start MySQL first):
+
+```powershell
+claude mcp add bitstock -- "$PWD\.venv\Scripts\python.exe" "$PWD\manage.py" run_mcp_server --user staff
+```
+
+Other clients take the same command and arguments in their own settings. To add a tool, write a method with `@tool(...)` on a class in `mcp_server/tools/`; its docstring and type hints become the tool's description and schema.
+
+## Staff assistant
+
+A chat bubble in the bottom right corner of every staff page lets staff ask Claude about products, stock, suppliers, purchase orders and customer orders. Ask it to restock and it lists low stock, compares suppliers, drafts the purchase orders and explains why. A person then reviews and sends the drafts on the Restock page.
+
+To turn it on, make an API key at [platform.claude.com](https://platform.claude.com), set a spending limit there, and add the key to `.env`. Then run `manage.py migrate` and restart the server. Without a key the chat says it is not set up, and everything else works.
+
+| Setting | Meaning |
+|---|---|
+| `ANTHROPIC_API_KEY` | Turns the assistant on. Never commit it. |
+| `ASSISTANT_MODEL` | Which Claude model to use. Default: `claude-opus-5-5`. |
+
+How a question is answered:
+
+1. `POST /api/assistant/turns/` records the question, starts work in a background thread and answers at once.
+2. The agent sends Claude the question with the last 10 questions and answers of that chat, runs the tools Claude calls, sends back the results, and repeats until Claude answers.
+3. The page polls `GET /api/assistant/turns/<id>/` and shows each step as it happens.
+
+What keeps it safe:
+
+- **Drafting a purchase order is its only change.** It has no tool that approves, sends or cancels, or that changes stock or customer orders, whatever Claude is told.
+- **It acts as the person asking**, with their roles and the same business rules. Sales staff, for example, cannot get supplier costs from it.
+- **Chats are private** to the staff member who had them.
+- **It cannot run away.** For each question: 15 turns and 5 minutes. For each person: one question at a time and 30 an hour. For everyone together: 100 an hour.
+- **After a failure** it still shows the drafts it had made.
+- **What Claude sees:** the chat, SKUs, prices, stock, suppliers, costs, purchase orders, and order numbers with their status and items. The tools return no customer names or contact details, but whatever staff type is sent too.
 
 ## CI/CD
 
@@ -117,6 +174,21 @@ Simulated outside systems:
 common/               shared kernel: domain errors, role names, JSON API plumbing
 contracts/            the seam between the modules: ABCs + frozen DTOs
 inventory/            Module 2 (see the class diagram)
+mcp_server/           tools for AI clients, on top of both modules' services
+  tools/              one class per area: catalogue, restock, orders
+  results.py          what the tools return (also their output schemas)
+  registry.py         @tool, and what a request gives a view: role check, error mapping, database connection
+  caller.py           the staff user the server acts as
+  container.py        composition root: builds the server
+  management/commands/run_mcp_server.py
+assistant/            staff chat with Claude, through the MCP server's tools
+  agent.py            the loop: ask the model, run its tools, repeat; and its limits
+  chat_model.py       ChatModel interface, and ClaudeModel behind it
+  prompt.py, report.py  what Claude is told, and the shape of its answer
+  services.py         starting, following and recording runs
+  models.py           AgentRun
+  background.py       runs the work in a thread
+  views.py, urls.py, container.py
 orders/
   models.py           entities (Customer, Order, OrderLine, PickList, Parcel, ReturnLine, Refund, ...)
   enums.py, dtos.py   enumerations and read-only data

@@ -418,6 +418,7 @@ main { display: block; min-height: 60vh; }
   .staff-bar .staff-who { display: none; }
 }
 @media (max-width: 599px) {
-  .staff-bar .wrap { gap: var(--s2); }
-  .staff-nav { gap: var(--s2); margin-left: 0; }
+  /* two rows: the logo and account links, then the sections */
+  .staff-bar .wrap { flex-wrap: wrap; gap: 0 var(--s2); height: auto; padding-top: 12px; }
+  .staff-nav { order: 1; flex-basis: 100%; height: 44px; margin-left: 0; }
 }

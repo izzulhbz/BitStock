@@ -355,6 +355,32 @@ export interface PurchaseOrder {
   lines: PurchaseOrderLine[];
 }
 
+/** Staff assistant: one tool call it made */
+export interface AssistantStep {
+  tool: string;
+  arguments: Record<string, unknown>;
+  error: string | null;
+  purchase_order_id: number | null;
+}
+
+/** Staff assistant: one question and its answer. GET /api/assistant/turns/<id>/ */
+export interface AssistantTurn {
+  id: number;
+  conversation_id: number;
+  status: "RUNNING" | "DONE" | "FAILED";
+  question: string;
+  answer: string;
+  error: string | null;
+  steps: AssistantStep[];
+  purchase_order_ids: number[];
+}
+
+/** Staff assistant: GET /api/assistant/ */
+export interface AssistantOverview {
+  is_set_up: boolean;
+  turns: AssistantTurn[];
+}
+
 /** Inventory: one SKU a supplier sells, at its cost to us */
 export interface SupplierLink {
   supplier_id: number;
