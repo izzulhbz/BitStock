@@ -43,6 +43,8 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "inventory",
     "orders",
+    "mcp_server",
+    "assistant",
 ]
 
 MIDDLEWARE = [
@@ -108,6 +110,8 @@ RATE_LIMITS = {
     "login_user": (5, 15 * 60),     # failed sign-ins for one email or username
     "login_ip": (20, 15 * 60),      # failed sign-ins from one IP address, any account
     "register_ip": (5, 60 * 60),    # new accounts from one IP address
+    "assistant_user": (30, 60 * 60),  # questions to the assistant from one user: each one is billed
+    "assistant_all": (100, 60 * 60),  # and from everyone together
 }
 # Off while the test runner runs (tests share one cache and one IP); the rate-limit tests switch it on.
 import sys  # noqa: E402
@@ -134,6 +138,10 @@ ORDERS_REFUND_APPROVAL_LIMIT = os.getenv("ORDERS_REFUND_APPROVAL_LIMIT", "500") 
 ORDERS_RETURN_WINDOW_DAYS = int(os.getenv("ORDERS_RETURN_WINDOW_DAYS", "30"))  # BR-05
 ORDERS_NEXT_DAY_CUTOFF_HOUR = int(os.getenv("ORDERS_NEXT_DAY_CUTOFF_HOUR", "14"))  # BR-04, Singapore time
 
+# Staff assistant. Without a key the rest of the site works and the assistant is shown as not set up.
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
+ASSISTANT_MODEL = os.getenv("ASSISTANT_MODEL", "").strip() or "claude-opus-5-5"
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
@@ -141,5 +149,7 @@ LOGGING = {
     "loggers": {
         "inventory": {"handlers": ["console"], "level": "INFO"},
         "orders": {"handlers": ["console"], "level": "INFO"},
+        "mcp_server": {"handlers": ["console"], "level": "INFO"},
+        "assistant": {"handlers": ["console"], "level": "INFO"},
     },
 }

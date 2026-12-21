@@ -6,7 +6,7 @@ import { inventory, restock } from "../../api/endpoints";
 import type { POStatus, PurchaseOrder, PurchaseOrderLine, StaffSku, SupplierOption, TrustGroup } from "../../api/types";
 import { EmptyState, ErrorState, Notice, Skeleton, TableSkeleton, errorText } from "../../components/Feedback";
 import { ChevronDown, ChevronRight } from "../../components/Icons";
-import { RequireInventory, isManager } from "../../components/StaffLayout";
+import { RequireInventory, isManager, useNewDrafts } from "../../components/StaffLayout";
 import { date, money, num } from "../../lib/format";
 import { useApi, type ApiState } from "../../lib/useApi";
 import { useAuth } from "../../state/auth";
@@ -41,6 +41,7 @@ function RestockPage() {
   const skus = useApi((signal) => inventory.skus({ active: true }, signal), []);
   const pos = useApi((signal) => restock.orders(undefined, signal), []);
   const [created, setCreated] = useState<PurchaseOrder>();
+  useNewDrafts(() => { pos.reload(); skus.reload(); });
 
   const choose = (next: string) => {
     setCreated(undefined);

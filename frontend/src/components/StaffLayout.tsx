@@ -1,17 +1,20 @@
 // The staff frame: dark bar with the sections a role can open, and the sign-in gate.
 // Inventory roles (Inventory Manager, Warehouse Staff) see Stock, Restock, Suppliers and Orders;
 // Orders-only roles (sales, service, operations) see Orders.
-import type { ReactNode } from "react";
-import { Link, NavLink, Navigate, Outlet, useLocation } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, NavLink, Navigate, Outlet, useLocation, useOutletContext } from "react-router-dom";
 import { useAuth } from "../state/auth";
 import { Skeleton, TableSkeleton } from "./Feedback";
 import { Logo } from "./Header";
+import { StaffAssistant } from "./StaffAssistant";
 
 export const INVENTORY_MANAGER = "Inventory Manager";
 
 export default function StaffLayout() {
   const { session, ready, signOut } = useAuth();
   const location = useLocation();
+  const [drafts, setDrafts] = useState(0); // how many times the assistant has drafted purchase orders
+  const onDrafted = useCallback(() => setDrafts((n) => n + 1), []);
   if (!ready) {
     return (
       <>
@@ -62,10 +65,22 @@ export default function StaffLayout() {
         </div>
       </header>
       <main id="main" className="wrap staff">
-        <Outlet />
+        <Outlet context={drafts} />
       </main>
+      <StaffAssistant session={session} onDrafted={onDrafted} />
     </>
   );
+}
+
+/** Runs `reload` when the assistant has drafted purchase orders, so the page underneath shows them. */
+export function useNewDrafts(reload: () => void): void {
+  const drafts = useOutletContext<number>();
+  const seen = useRef(drafts);
+  useEffect(() => {
+    if (drafts === seen.current) return;
+    seen.current = drafts;
+    reload();
+  });
 }
 
 /** /staff on its own: the first section this role can open. */

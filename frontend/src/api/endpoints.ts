@@ -3,6 +3,8 @@ import { query, request } from "./client";
 import type {
   AdjustmentReason,
   Address,
+  AssistantOverview,
+  AssistantTurn,
   CancelResult,
   CatalogueItem,
   CourierOption,
@@ -125,6 +127,13 @@ export const restock = {
   send: (id: number) => request<PurchaseOrder>("POST", `/purchase-orders/${id}/send/`, {}),
   cancel: (id: number) => request<PurchaseOrder>("POST", `/purchase-orders/${id}/cancel/`, {}),
   receive: (id: number, body: ReceiveLine) => request<StockUnit[]>("POST", `/purchase-orders/${id}/receive/`, body),
+};
+
+/** The AI staff assistant. Asking answers at once with a running turn; fetch it again until it is done. */
+export const assistant = {
+  overview: (signal?: Signal) => request<AssistantOverview>("GET", "/assistant/", undefined, signal),
+  ask: (question: string, conversation_id?: number) => request<AssistantTurn>("POST", "/assistant/turns/", { question, conversation_id }),
+  turn: (id: number, signal?: Signal) => request<AssistantTurn>("GET", `/assistant/turns/${id}/`, undefined, signal),
 };
 
 /** Suppliers and which SKUs each sells. Changes need the Inventory Manager role. */

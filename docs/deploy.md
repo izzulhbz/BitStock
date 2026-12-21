@@ -42,6 +42,9 @@ Fill in `DOMAIN`, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO
 `DB_PASSWORD`, `DB_ROOT_PASSWORD` and, if you will load demo data, `DEMO_PASSWORD`. Leave
 `DJANGO_SECURE_COOKIES=false` for now.
 
+`ANTHROPIC_API_KEY` is optional: it turns on the [staff assistant](../README.md#staff-assistant). To add it later, edit
+`.env` and run `docker compose -f docker-compose.prod.yml up -d`.
+
 ### Start it over HTTP
 
 ```bash

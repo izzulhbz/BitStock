@@ -24,6 +24,7 @@ urlpatterns = [
     path("api/health/", health),
     path("api/", include("inventory.urls")),
     path("api/", include("orders.urls")),
+    path("api/", include("assistant.urls")),
 ]
 
 handler404 = not_found

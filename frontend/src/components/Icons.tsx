@@ -30,6 +30,7 @@ export const SortIcon = ({ dir, ...p }: IconProps & { dir?: "asc" | "desc" | nul
     {dir === "asc" ? <path d="m6 15 6-6 6 6" /> : dir === "desc" ? <path d="m6 9 6 6 6-6" /> : <path d="m7 10 5-5 5 5M7 14l5 5 5-5" />}
   </Svg>
 );
+export const ChatIcon = (p: IconProps) => <Svg {...p}><path d="M4 4h16v12h-9l-4 4v-4H4z" /><path d="M8 10h.01M12 10h.01M16 10h.01" strokeWidth={2} /></Svg>;
 export const TrashIcon = (p: IconProps) => <Svg {...p}><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" /></Svg>;
 
 // Social marks, drawn as simple outlines.
